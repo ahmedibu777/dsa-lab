@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>AAL // Algorithm Analysis Lab — CLion Project Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+    <style>
+        /* ============================================================
+   TOKENS — "Darcula Royal" : a JetBrains/CLion inspired system
+   ============================================================ */
+:root {
+  --bg-deep: #1b1c1f;
+  --bg-panel: #26282c;
+  --bg-editor: #2b2d31;
+  --bg-editor-alt: #232428;
+  --border: #3b3d42;
+  --border-soft: #323438;
+  --text-hi: #e6e6e6;
+  --text: #c9ccd0;
+  --text-dim: #8a8d93;
+  --gutter: #5b6068;
+  --royal: #5c9df1;
+  --royal-dim: #3a6dab;
+  --keyword: #cc7832;
+  --stringc: #6a8759;
+  --func: #ffc66d;
+  --accent-2: #c586c0;
+  --ok: #6a8759;
+  --warn: #e5c07b;
+  --danger: #e06c75;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+  --radius: 6px;
+  --sidebar-w: 296px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-ui);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: rgba(92, 157, 241, 0.35); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #45484e; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #54585f; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+
+/* ============================================================
+   TOP MENU BAR — mimics IDE title/menu bar
+   ============================================================ */
+.titlebar {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #2e3034, #26282c);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  position: relative;
+}
+.titlebar .dots { display: flex; gap: 7px; }
+.titlebar .dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot.r { background: #e0645c; }
+.dot.y { background: #e3b341; }
+.dot.g { background: #5cb85c; }
+.titlebar .proj {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: .02em;
+}
+.titlebar .proj b { color: var(--text-hi); font-weight: 600; }
+.titlebar .proj .sep { color: #4c4f55; margin: 0 6px; }
+.hamburger {
+  display: none;
+  margin-left: auto;
+  width: 34px; height: 34px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-hi);
+  align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+.mode-toggle {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  user-select: none;
+}
+.mode-toggle:hover { border-color: var(--royal-dim); color: var(--text-hi); }
+
+/* ============================================================
+   LAYOUT & WORKSPACE
+   ============================================================ */
+.workspace {
+  display: flex;
+  height: calc(100vh - 44px);
+}
+
+/* ---------- SIDEBAR : Project Tree ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-head {
+  padding: 12px 14px 8px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-soft);
+}
+.tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0 16px;
+}
+
+/* Folder structure styling */
+.tree-folder {
+  margin-bottom: 4px;
+}
+.tree-folder-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  color: var(--text-hi);
+  cursor: pointer;
+  user-select: none;
+}
+.tree-folder-header:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+.tree-folder-header svg {
+  width: 14px; height: 14px;
+  fill: #e5c07b;
+  flex-shrink: 0;
+}
+.tree-folder-header .arrow {
+  font-size: 10px;
+  color: var(--text-dim);
+  width: 10px;
+  transition: transform 0.15s ease;
+}
+.tree-folder.collapsed .tree-folder-content {
+  display: none;
+}
+.tree-folder.collapsed .arrow {
+  transform: rotate(-90deg);
+}
+.tree-folder-content {
+  border-left: 1px dashed var(--border-soft);
+  margin-left: 20px;
+  padding-left: 2px;
+}
+
+.tree-root {
+  padding: 8px 14px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--text-hi);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(92, 157, 241, 0.03);
+}
+.tree-root svg { width: 14px; height: 14px; flex-shrink: 0; }
+.tree-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: var(--text);
+  transition: background .12s ease;
+}
+.tree-item:hover { background: rgba(255,255,255,.03); }
+.tree-item.active {
+  background: rgba(92, 157, 241, .10);
+  border-left-color: var(--royal);
+  color: var(--text-hi);
+}
+.tree-item .fileicon {
+  width: 14px; height: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700;
+  color: #1b1c1f;
+}
+.tree-item .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tree-item .fname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tree-item .ftag { font-size: 9.5px; color: var(--text-dim); letter-spacing: .04em; }
+
+/* ---------- MAIN : Editor Area ---------- */
+.editor-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tabbar {
+  display: flex;
+  align-items: center;
+  background: var(--bg-editor-alt);
+  border-bottom: 1px solid var(--border);
+  padding: 0 6px;
+  height: 38px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.tabbar::-webkit-scrollbar { height: 0; }
+.tab {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  color: var(--text-hi);
+  background: var(--bg-editor);
+  border-right: 1px solid var(--border);
+  padding: 0 16px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  border-top: 2px solid var(--royal);
+}
+.tab .dotc { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+
+.content-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px clamp(16px, 4vw, 48px) 60px;
+}
+.panel { max-width: 1000px; margin: 0 auto; }
+
+.panel-header {
+  margin-bottom: 22px;
+}
+.eyebrow {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--royal);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+}
+.eyebrow .num {
+  background: var(--royal);
+  color: #12141a;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 3px;
+}
+h1.algo-title {
+  font-family: var(--font-ui);
+  font-size: clamp(22px, 3.2vw, 32px);
+  font-weight: 800;
+  color: var(--text-hi);
+  margin: 0 0 8px;
+  letter-spacing: -.01em;
+}
+.algo-desc {
+  color: var(--text-dim);
+  font-size: 14.5px;
+  line-height: 1.6;
+  max-width: 75ch;
+}
+
+.badge-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin: 16px 0 0;
+}
+.badge {
+  font-family: var(--font-code);
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text);
+  display: flex; align-items: center; gap: 6px;
+}
+.badge b { color: var(--text-hi); }
+.badge.time { border-color: rgba(92,157,241,.4); }
+.badge.time b { color: var(--royal); }
+.badge.space { border-color: rgba(197,134,192,.4); }
+.badge.space b { color: var(--accent-2); }
+
+.section-block {
+  margin-top: 30px;
+}
+.section-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+/* ============================================================
+   CODE CONTAINER (CLion Theme Styles)
+   ============================================================ */
+.code-card {
+  background: var(--bg-editor);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.code-card-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--bg-editor-alt);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--text-dim);
+}
+.copy-btn {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: all .12s ease;
+}
+.copy-btn:hover { border-color: var(--royal); color: var(--royal); }
+.copy-btn.copied { border-color: var(--ok); color: var(--ok); }
+pre.codebox {
+  margin: 0;
+  padding: 16px 18px;
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+pre.codebox code { font-family: var(--font-code) !important; }
+pre.codebox .hljs { background: transparent; padding: 0; }
+pre.codebox { tab-size: 4; }
+
+/* ============================================================
+   EXPLANATIONS & TABLES
+   ============================================================ */
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding: 10px 0 10px 40px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.steps li:last-child { border-bottom: none; }
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 9px;
+  width: 24px; height: 24px;
+  border-radius: 5px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  color: var(--royal);
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.steps li b { color: var(--text-hi); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-family: var(--font-code);
+  font-size: 12px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: rgba(92, 157, 241, 0.08);
+  border: 1px solid rgba(92, 157, 241, 0.25);
+  color: var(--royal);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+@media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+.mini-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.mini-card h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-family: var(--font-code);
+}
+.io-line {
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  margin: 6px 0;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.io-line b { color: var(--warn); }
+
+table.complexity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+}
+table.complexity-table td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text);
+}
+table.complexity-table td:first-child { color: var(--text-dim); }
+table.complexity-table td:last-child { text-align: right; color: var(--royal); font-weight: 600; }
+
+/* Statusbar */
+.statusbar {
+  height: 26px;
+  background: var(--royal-dim);
+  color: #e9f1ff;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.statusbar span { display: flex; align-items: center; gap: 6px; opacity: .95; }
+.statusbar .sep { opacity: .5; }
+
+/* Welcome Panel Card Grid */
+.welcome-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+.welcome-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  cursor: pointer;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 110px;
+}
+.welcome-card:hover {
+  border-color: var(--royal);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(92, 157, 241, 0.15);
+}
+.welcome-card .wc-num { font-family: var(--font-code); color: var(--text-dim); font-size: 10.5px; }
+.welcome-card .wc-title { font-weight: 600; color: var(--text-hi); font-size: 13px; margin-top: 4px; }
+.welcome-card .wc-complex { font-family: var(--font-code); font-size: 11px; color: var(--royal); margin-top: 8px; }
+
+/* ============================================================
+   LIGHT THEME OVERRIDES
+   ============================================================ */
+body.light {
+  --bg-deep: #f3f4f6;
+  --bg-panel: #ffffff;
+  --bg-editor: #fbfbfd;
+  --bg-editor-alt: #eef0f3;
+  --border: #dfe2e7;
+  --border-soft: #e7e9ec;
+  --text-hi: #1c1e21;
+  --text: #3b3e44;
+  --text-dim: #787d86;
+  --gutter: #9aa0a8;
+  --royal: #2563d4;
+  --royal-dim: #3f7fe0;
+}
+body.light .titlebar { background: linear-gradient(180deg, #ffffff, #f2f3f5); }
+body.light .statusbar { color: #fff; }
+body.light pre.codebox .hljs { background: transparent; }
+
+/* ============================================================
+   INTERACTIVE VISUALIZER STYLES
+   ============================================================ */
+.visualizer-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 24px;
+}
+.vis-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+@media (max-width: 580px) {
+  .vis-header { flex-direction: column; align-items: stretch; gap: 10px; }
+}
+.vis-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--royal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vis-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vis-btn {
+  background: var(--bg-editor);
+  border: 1px solid var(--border);
+  color: var(--text-hi);
+  font-family: var(--font-code);
+  font-size: 11px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .12s ease;
+  user-select: none;
+}
+.vis-btn:hover {
+  border-color: var(--royal);
+  color: var(--royal);
+}
+.vis-btn.play {
+  background: var(--royal-dim);
+  border-color: var(--royal);
+}
+.vis-btn.play:hover {
+  background: var(--royal);
+  color: #fff;
+}
+.speed-slider {
+  width: 80px;
+  accent-color: var(--royal);
+  cursor: pointer;
+}
+.vis-viewport {
+  background: var(--bg-editor-alt);
+  border-radius: 4px;
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  padding: 16px;
+}
+.vis-console {
+  background: #141517;
+  color: #c9ccd0;
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border-soft);
+  margin-top: 12px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+}
+.vis-console .prompt {
+  color: var(--royal);
+  margin-right: 8px;
+  font-weight: bold;
+}
+
+/* Sorting Visuals */
+.sort-container {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 200px;
+  width: 100%;
+  padding-bottom: 24px;
+}
+.sort-bar {
+  flex: 1;
+  max-width: 36px;
+  background: linear-gradient(180deg, var(--royal), var(--royal-dim));
+  border-radius: 3px 3px 0 0;
+  position: relative;
+  transition: height 0.2s ease, background 0.2s ease;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sort-bar-val {
+  font-family: var(--font-code);
+  font-size: 9.5px;
+  color: #fff;
+  margin-bottom: -20px;
+  position: absolute;
+  bottom: 0;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+.sort-bar.compare {
+  background: linear-gradient(180deg, var(--warn), #d97706) !important;
+}
+.sort-bar.swap {
+  background: linear-gradient(180deg, var(--danger), #b91c1c) !important;
+}
+.sort-bar.sorted {
+  background: linear-gradient(180deg, var(--ok), #047857) !important;
+}
+.sort-bar.pivot {
+  background: linear-gradient(180deg, var(--accent-2), #a21caf) !important;
+}
+.sort-bar.boundary {
+  border: 1.5px dashed var(--warn);
+}
+
+/* String Matching Visualizer */
+.string-match-vis {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font-code);
+  width: 100%;
+  max-width: 650px;
+}
+.string-row-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.string-row-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+.char-row {
+  display: flex;
+  gap: 4px;
+  padding: 4px 0;
+}
+.char-cell {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-hi);
+  transition: all 0.12s ease;
+}
+.char-cell.match {
+  background: rgba(106, 135, 89, 0.25) !important;
+  border-color: var(--ok) !important;
+  color: #a3e635;
+}
+.char-cell.mismatch {
+  background: rgba(224, 108, 117, 0.25) !important;
+  border-color: var(--danger) !important;
+  color: #f87171;
+}
+.char-cell.compare {
+  background: rgba(245, 158, 11, 0.25) !important;
+  border-color: var(--warn) !important;
+  color: #fbbf24;
+}
+.char-cell.active-start {
+  border-color: var(--royal);
+  box-shadow: 0 0 6px rgba(92, 157, 241, 0.4);
+}
+
+/* Chessboard for N-Queens */
+.chess-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.chess-board {
+  display: grid;
+  grid-template-columns: repeat(4, 52px);
+  grid-template-rows: repeat(4, 52px);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.chess-square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all 0.15s ease;
+  position: relative;
+}
+.chess-square.light { background: #e2e8f0; color: #1e293b; }
+.chess-square.dark { background: #475569; color: #f1f5f9; }
+.chess-square.active-check { background: rgba(245, 158, 11, 0.4) !important; }
+.chess-square.conflict { background: rgba(239, 68, 68, 0.5) !important; }
+.chess-square.safe-place { background: rgba(16, 185, 129, 0.4) !important; }
+.queen-icon {
+  animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.2);
+  user-select: none;
+}
+
+/* SVG Graphs */
+.graph-svg {
+  width: 100%;
+  height: 240px;
+  background: var(--bg-editor-alt);
+  border-radius: 4px;
+}
+.node-circle {
+  fill: var(--bg-panel);
+  stroke: var(--border);
+  stroke-width: 2.5px;
+  transition: all 0.2s ease;
+}
+.node-circle.active {
+  stroke: var(--royal);
+  fill: rgba(92, 157, 241, 0.2);
+  filter: drop-shadow(0 0 4px rgba(92, 157, 241, 0.5));
+}
+.node-circle.visited {
+  stroke: var(--ok);
+  fill: rgba(106, 135, 89, 0.15);
+}
+.node-circle.active-dfs {
+  stroke: var(--warn);
+  fill: rgba(245, 158, 11, 0.15);
+}
+.node-text {
+  font-family: var(--font-code);
+  font-size: 12px;
+  font-weight: bold;
+  fill: var(--text-hi);
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+body.light .node-text { fill: #1c1e21; }
+
+.edge-line {
+  stroke: var(--border);
+  stroke-width: 2px;
+  transition: all 0.2s ease;
+}
+.edge-line.checking {
+  stroke: var(--warn);
+  stroke-width: 3.5px;
+  stroke-dasharray: 4 4;
+}
+.edge-line.mst {
+  stroke: var(--ok);
+  stroke-width: 4px;
+}
+.edge-line.rejected {
+  stroke: var(--danger);
+  stroke-dasharray: 2 2;
+  opacity: 0.4;
+}
+.edge-line.tour {
+  stroke: var(--warn);
+  stroke-width: 2.5px;
+  stroke-dasharray: 4 2;
+}
+.edge-line.best-tour {
+  stroke: var(--ok);
+  stroke-width: 4.5px;
+}
+.edge-weight {
+  font-family: var(--font-code);
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--text-dim);
+}
+body.light .edge-weight { fill: #5c6068; }
+
+/* Floyd-Warshall Matrix Table */
+.matrix-table {
+  border-collapse: collapse;
+  margin: 10px auto;
+  font-family: var(--font-code);
+  font-size: 12.5px;
+}
+.matrix-table td, .matrix-table th {
+  border: 1px solid var(--border);
+  width: 46px;
+  height: 40px;
+  text-align: center;
+  transition: all 0.2s ease;
+  background: var(--bg-panel);
+}
+.matrix-table th {
+  background: var(--bg-editor-alt);
+  color: var(--text-dim);
+  font-weight: bold;
+}
+.matrix-table td.active-target {
+  background: rgba(245, 158, 11, 0.25) !important;
+  border-color: var(--warn) !important;
+  color: #fbbf24;
+  font-weight: bold;
+}
+.matrix-table td.active-k {
+  background: rgba(92, 157, 241, 0.2) !important;
+  border-color: var(--royal) !important;
+  color: #60a5fa;
+}
+.matrix-table td.active-ik, .matrix-table td.active-kj {
+  background: rgba(197, 134, 192, 0.2) !important;
+  border-color: var(--accent-2) !important;
+  color: #c084fc;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* ============================================================
+   RESPONSIVENESS & SIDEBAR TOGGLE
+   ============================================================ */
+.scrim {
+  position: fixed;
+  inset: 44px 0 0 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 35;
+  display: none;
+  backdrop-filter: blur(2px);
+}
+.scrim.show { display: block; }
+
+@media (max-width: 880px) {
+  .hamburger { display: flex; }
+  .sidebar {
+    position: fixed;
+    top: 44px; left: 0; bottom: 0;
+    z-index: 40;
+    transform: translateX(-100%);
+    transition: transform .2s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 8px 0 24px rgba(0,0,0,.4);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .content-scroll { padding: 16px 14px 50px; }
+  .titlebar .proj .sep, .titlebar .proj span.hide-mobile { display: none; }
+  .hide-mobile { display: none !important; }
+}
+
+/* ============================================================
+   CHEATSHEET STYLES
+   ============================================================ */
+.cs-container { margin-top: 20px; }
+.cs-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.cs-header {
+  padding: 14px 18px;
+  background: var(--bg-editor-alt);
+  cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  user-select: none;
+  transition: background 0.15s;
+}
+.cs-header:hover { background: rgba(92, 157, 241, 0.08); }
+.cs-title { font-size: 14px; font-weight: 700; color: var(--royal); display: flex; align-items: center; gap: 8px;}
+.cs-body {
+  padding: 0 18px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.cs-card.expanded .cs-body {
+  padding: 16px 18px;
+  max-height: 2000px;
+}
+.cs-card.expanded .cs-header { border-bottom: 1px solid var(--border-soft); }
+.cs-arrow { transition: transform 0.2s; color: var(--text-dim); }
+.cs-card.expanded .cs-arrow { transform: rotate(180deg); }
+.cs-box {
+  background: var(--bg-editor);
+  border: 1px solid var(--border-soft);
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+.cs-box.time { border-left: 3px solid var(--ok); }
+.cs-box.space { border-left: 3px solid var(--accent-2); }
+.cs-box.pitfall { 
+  border-left: 3px solid var(--warn); 
+  background: rgba(224, 108, 117, 0.05); 
+  margin-top: 16px; 
+}
+.cs-box.pitfall h4 { color: var(--warn); margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;}
+.cs-toggle-btn {
+  background: var(--bg-panel); 
+  border: 1px solid var(--border);
+  color: var(--text); 
+  padding: 6px 12px; 
+  border-radius: 4px;
+  font-size: 11.5px; 
+  font-family: var(--font-code); 
+  cursor: pointer; 
+  transition: 0.15s; 
+  margin-top: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+.cs-toggle-btn:hover { border-color: var(--royal); color: var(--royal); }
+.cs-code-wrap { display: none; margin-top: 10px; }
+.cs-code-wrap.show { display: block; }
+.key-term { font-weight: 700; color: var(--royal); cursor: help; position: relative; }
+.key-term:hover { text-decoration: underline; text-decoration-style: dotted; }
+
+    </style>
+</head>
+<body>
+
+<div class="titlebar">
+    <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+    <div class="proj"><b>CLion</b><span class="hide-mobile"><span class="sep">/</span>home<span class="sep">/</span>ahmed<span class="sep">/</span>BMS<span class="sep">/</span>AlgorithmLab</span></div>
+    <div class="mode-toggle" id="themeToggle">☾ <span id="themeLabel">Darcula</span></div>
+    <button class="hamburger" id="hamburgerBtn">☰</button>
+</div>
+
+<div class="workspace">
+    <div class="scrim" id="scrim"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">Project Files</div>
+        <div class="tree" id="tree"></div>
+    </aside>
+
+    <main class="editor-area">
+        <div class="tabbar" id="tabbar"></div>
+        <div class="content-scroll" id="content"></div>
+        <div class="statusbar" id="statusbar">
+            <span id="stTime">⏱ Time —</span>
+            <span class="sep">|</span>
+            <span id="stSpace">▢ Space —</span>
+            <span class="sep">|</span>
+            <span id="stLang">C17 (GCC)</span>
+            <span class="sep">|</span>
+            <span>UTF-8</span>
+            <span class="sep">|</span>
+            <span id="stLineCol" class="hide-mobile">LN 1, COL 1</span>
+        </div>
+    </main>
+</div>
+
+<script>
+    const algorithms = [
+  { id: "welcome", welcome: true },
+  {
+    id: "cheatsheet",
+    file: "Exam_Cheatsheet.md",
+    folder: "study_materials",
+    tag: "STUDY",
+    color: "#e5c07b",
+    isCheatsheet: true,
+    title: "LAB Exam Interactive Cheatsheet"
+  },
+  {
+    id: "bubble",
+    file: "01a_BubbleSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "1a · Bubble Sort (Complexity Analysis)",
+    desc: "An elementary comparison-based sorting algorithm that repeatedly swaps adjacent out-of-order elements. Optimized with a 'swapped' flag for O(n) best-case complexity.",
+    libraries: ["stdio.h"],
+    concepts: ["In-place sorting", "Adjacent comparison", "Adaptive sort (early exit)"],
+    useCase: "Teaching sorting fundamentals or sorting small, nearly-sorted datasets.",
+    time: "O(n²) avg/worst · O(n) best",
+    space: "O(1) auxiliary",
+    logic: [
+      "Outer loop runs up to <b>n - 1</b> times.",
+      "Inner loop compares adjacent elements <code>arr[j]</code> and <code>arr[j + 1]</code>.",
+      "If <code>arr[j] > arr[j + 1]</code>, swap them.",
+      "Optimization: A <b>swapped</b> flag tracks if any swaps occurred. If a pass makes zero swaps, the array is sorted, enabling an early exit."
+    ],
+    pitfalls: "Forgetting the 'swapped' flag (ruins O(n) best-case) or using 'j < n' instead of 'j < n - i - 1' (causes redundant checks on sorted elements).",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 01a_BubbleSort.c
+ * @brief Bubble Sort Algorithm with Complexity Analysis
+ * @author Ahmed / BMS
+ * @complexity
+ *   - Time Complexity: Best: O(N), Average: O(N^2), Worst: O(N^2)
+ *   - Space Complexity: O(1) (In-place)
+ */
+
+#include <stdio.h>
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int swapped = 0;
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+                swapped = 1;
+            }
+        }
+        if (!swapped) break; /* Early exit if already sorted */
+    }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    bubbleSort(arr, n);
+    return 0;
+}`
+  },
+  {
+    id: "selection",
+    file: "01b_SelectionSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "1b · Selection Sort",
+    desc: "A simple sorting algorithm that divides the array into sorted and unsorted regions. It repeatedly finds the minimum element in the unsorted region and swaps it to the front.",
+    libraries: ["stdio.h"],
+    concepts: ["Sorted vs. unsorted partitions", "Minimum selection", "Non-adaptive"],
+    useCase: "Small arrays where minimizing swaps/writes is critical.",
+    time: "O(n²) best/avg/worst",
+    space: "O(1) auxiliary",
+    logic: [
+      "Divide the array into a sorted prefix and unsorted suffix.",
+      "Set <code>minIndex = i</code> and scan the remaining array <code>j = i+1..n-1</code> to find the smallest value.",
+      "If a smaller value is found, update <code>minIndex</code>.",
+      "Swap the minimum element with <code>arr[i]</code> to append it to the sorted prefix."
+    ],
+    pitfalls: "Swapping inside the inner loop! You must only track minIdx in the inner loop and swap once in the outer loop.",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 01b_SelectionSort.c
+ * @brief Selection Sort Algorithm
+ */
+
+#include <stdio.h>
+
+void selectionSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+        if (minIdx != i) {
+            int temp = arr[i];
+            arr[i] = arr[minIdx];
+            arr[minIdx] = temp;
+        }
+    }
+}`
+  },
+  {
+    id: "string-match",
+    file: "02_BruteForceMatch.c",
+    folder: "string",
+    tag: "STRING",
+    color: "#e5c07b",
+    title: "2 · Brute-Force String Matching",
+    desc: "A naive pattern matching algorithm that slides the pattern across the text character-by-character, checking for matches starting at each position.",
+    libraries: ["stdio.h", "string.h"],
+    concepts: ["Pattern search", "Sliding window", "Naive comparisons"],
+    useCase: "Short patterns and simple text searches where KMP/Boyer-Moore is overkill.",
+    time: "O(n · m) avg/worst · O(n) best",
+    space: "O(1) auxiliary",
+    logic: [
+      "Let <code>n</code> be text length, <code>m</code> be pattern length.",
+      "Loop <code>i</code> from <code>0</code> to <code>n - m</code>.",
+      "For each position, start an inner index <code>j = 0</code> and check if <code>text[i + j] == pattern[j]</code>.",
+      "If the pattern matches fully (<code>j == m</code>), return the starting index <code>i</code>.",
+      "If a mismatch occurs, break and slide pattern by 1."
+    ],
+    pitfalls: "The outer loop condition must be 'i <= n - m' (inclusive). Using strictly '<' will miss matches at the very end of the string.",
+    example: { input: "Text: 'ABABDABACDABABCABAB', Pattern: 'ABABCABAB'", output: "Pattern found at index 10" },
+    code: `/**
+ * @file 02_BruteForceMatch.c
+ * @brief Naive String Matching
+ */
+#include <string.h>
+
+int bruteForceMatch(const char text[], const char pattern[]) {
+    int n = strlen(text);
+    int m = strlen(pattern);
+    
+    for (int i = 0; i <= n - m; i++) {
+        int j = 0;
+        while (j < m && text[i + j] == pattern[j]) {
+            j++;
+        }
+        if (j == m) return i; /* Match found */
+    }
+    return -1;
+}`
+  },
+  {
+    id: "merge",
+    file: "03a_MergeSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "3a · Merge Sort (Divide & Conquer)",
+    desc: "A stable sorting algorithm that splits the array into halves, recursively sorts them, and merges the sorted halves using a temporary helper array.",
+    libraries: ["stdio.h"],
+    concepts: ["Divide & Conquer", "Recursion tree", "Stable sorting"],
+    useCase: "Large datasets, linked list sorting, or when stable sorting is required.",
+    time: "O(n log n) best/avg/worst",
+    space: "O(n) auxiliary",
+    logic: [
+      "Find the midpoint <code>mid = left + (right - left) / 2</code>.",
+      "Divide: Recursively call <code>mergeSort</code> on the left half and right half.",
+      "Conquer: Merge the sorted sub-arrays using a temporary buffer to place elements in ascending order."
+    ],
+    pitfalls: "Memory leaks or massive overhead if dynamically allocating arrays at every step. Using C99 VLAs is safer. Also beware of computing mid as (l+r)/2 which can overflow.",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 03a_MergeSort.c
+ * @brief Merge Sort (Divide and Conquer)
+ */
+
+void merge(int arr[], int l, int m, int r) {
+    int n1 = m - l + 1, n2 = r - m;
+    int L[n1], R[n2]; /* VLAs */
+    for (int i = 0; i < n1; i++) L[i] = arr[l + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[m + 1 + j];
+    
+    int i = 0, j = 0, k = l;
+    while (i < n1 && j < n2) arr[k++] = (L[i] <= R[j]) ? L[i++] : R[j++];
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+}
+
+void mergeSort(int arr[], int l, int r) {
+    if (l < r) {
+        int m = l + (r - l) / 2;
+        mergeSort(arr, l, m);
+        mergeSort(arr, m + 1, r);
+        merge(arr, l, m, r);
+    }
+}`
+  },
+  {
+    id: "quick",
+    file: "03b_QuickSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "3b · Quick Sort (Hoare Partition)",
+    desc: "An in-place sorting algorithm that partitions elements around a pivot. It uses Hoare's bidirectional partitioning scheme.",
+    libraries: ["stdio.h"],
+    concepts: ["Divide & Conquer", "Hoare's partitioning", "Bidirectional scan"],
+    useCase: "Fastest in-place comparison sort in practice for average cases.",
+    time: "O(n log n) best/avg · O(n²) worst",
+    space: "O(log n) stack auxiliary",
+    logic: [
+      "Select the first element <code>arr[low]</code> as the <b>pivot</b>.",
+      "Initialize left pointer <code>i = low</code> and right pointer <code>j = high + 1</code>.",
+      "Scan <code>i</code> right until <code>arr[i] >= pivot</code>. Scan <code>j</code> left until <code>arr[j] <= pivot</code>.",
+      "Swap <code>arr[i]</code> and <code>arr[j]</code> and repeat. Once they cross, swap pivot into <code>j</code>.",
+      "Recursively apply <code>quickSort</code> to sub-arrays."
+    ],
+    pitfalls: "Infinite loops can occur in Hoare's partition if you don't use 'do-while' loops with pre-increments (i++/j--).",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 03b_QuickSort.c
+ * @brief Quick Sort with Hoare's Partitioning
+ */
+void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+
+int partition(int arr[], int l, int r) {
+    int p = arr[l];
+    int i = l, j = r + 1;
+    do {
+        do { i++; } while (i <= r && arr[i] < p);
+        do { j--; } while (arr[j] > p);
+        if (i < j) swap(&arr[i], &arr[j]);
+    } while (i < j);
+    
+    swap(&arr[l], &arr[j]);
+    return j;
+}
+
+void quickSort(int arr[], int low, int high) {
+    if (low < high) {
+        int pi = partition(arr, low, high);
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}`
+  },
+  {
+    id: "heap",
+    file: "07_HeapSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "7 · Heap Sort",
+    desc: "A comparison-based sort that converts the array into a Max-Heap. It repeatedly extracts the largest element and restores the heap property in-place.",
+    libraries: ["stdio.h"],
+    concepts: ["Binary Max-Heap", "Heapify", "In-place"],
+    useCase: "Guaranteed O(n log n) sorting with constant O(1) space constraints.",
+    time: "O(n log n) best/avg/worst",
+    space: "O(1) auxiliary",
+    logic: [
+      "Build a max-heap: run <code>heapify</code> on all non-leaf nodes starting from <code>n/2 - 1</code> down to <code>0</code>.",
+      "Extract max: swap root <code>arr[0]</code> with the last unsorted element.",
+      "Reduce heap size by 1 and call <code>heapify(0)</code> to fix structure."
+    ],
+    pitfalls: "Calculating children incorrectly. For 0-indexed C arrays, left child is '2i+1' and right is '2i+2'.",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 07_HeapSort.c
+ * @brief Heap Sort Algorithm
+ */
+void heapify(int arr[], int n, int i) {
+    int largest = i;
+    int left = 2 * i + 1, right = 2 * i + 2;
+    if (left < n && arr[left] > arr[largest]) largest = left;
+    if (right < n && arr[right] > arr[largest]) largest = right;
+    
+    if (largest != i) {
+        int temp = arr[i]; arr[i] = arr[largest]; arr[largest] = temp;
+        heapify(arr, n, largest);
+    }
+}
+void heapSort(int arr[], int n) {
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(arr, n, i);
+    for (int i = n - 1; i > 0; i--) {
+        int temp = arr[0]; arr[0] = arr[i]; arr[i] = temp;
+        heapify(arr, i, 0);
+    }
+}`
+  },
+  {
+    id: "prim",
+    file: "04a_PrimMST.c",
+    folder: "graph",
+    tag: "GRAPH",
+    color: "#c586c0",
+    title: "4a · Prim's Algorithm (MST)",
+    desc: "A greedy graph algorithm that grows a Minimum Spanning Tree from a single starting vertex, repeatedly adding the cheapest edge.",
+    libraries: ["stdio.h", "limits.h"],
+    concepts: ["Minimum Spanning Tree (MST)", "Greedy paradigm", "Cut property"],
+    useCase: "Building networks over dense graphs.",
+    time: "O(v²) (using adjacency matrix)",
+    space: "O(v²) (matrix storage)",
+    logic: [
+      "Initialize <code>key[]</code> to infinity, <code>inMST[]</code> to false.",
+      "Set <code>key[0] = 0</code> to start at vertex 0.",
+      "Pick un-included vertex <code>u</code> with the minimum key value.",
+      "Include <code>u</code> in MST.",
+      "Relax neighbors: If <code>graph[u][v] < key[v]</code>, update key and parent."
+    ],
+    pitfalls: "Forgetting to check '!inMST[v]' during neighbor relaxation, causing the algorithm to alter nodes already finalized.",
+    example: { input: "5-node Adjacency Matrix", output: "MST total weight = 16" },
+    code: `/**
+ * @file 04a_PrimMST.c
+ * @brief Prim's Algorithm
+ */
+#include <limits.h>
+#define V 5
+
+int minKey(const int key[], const int inMST[]) {
+    int min = INT_MAX, minIndex = -1;
+    for (int v = 0; v < V; v++) {
+        if (!inMST[v] && key[v] < min) { min = key[v]; minIndex = v; }
+    }
+    return minIndex;
+}
+
+void primMST(int graph[V][V]) {
+    int parent[V], key[V], inMST[V] = {0};
+    for (int i = 0; i < V; i++) key[i] = INT_MAX;
+    key[0] = 0; parent[0] = -1;
+    
+    for (int count = 0; count < V - 1; count++) {
+        int u = minKey(key, inMST);
+        inMST[u] = 1;
+        for (int v = 0; v < V; v++) {
+            if (graph[u][v] && !inMST[v] && graph[u][v] < key[v]) {
+                parent[v] = u;
+                key[v] = graph[u][v];
+            }
+        }
+    }
+}`
+  },
+  {
+    id: "kruskal",
+    file: "04b_KruskalMST.c",
+    folder: "graph",
+    tag: "GRAPH",
+    color: "#c586c0",
+    title: "4b · Kruskal's Algorithm (MST)",
+    desc: "A greedy MST algorithm that extracts and sorts all edges, then adds edges one-by-one, skipping cycles using Union-Find.",
+    libraries: ["stdio.h", "stdlib.h"],
+    concepts: ["Union-Find (Disjoint Sets)", "Cycle detection", "Edge sorting"],
+    useCase: "MST construction on sparse graphs.",
+    time: "O(E log E)",
+    space: "O(V + E)",
+    logic: [
+      "Extract all non-zero edges and sort ascending.",
+      "Initialize disjoint sets for all vertices (parent is self).",
+      "For each edge <code>(u, v)</code>: find root parent of <code>u</code> and <code>v</code>.",
+      "If roots differ, merge sets (Union) and add edge to MST."
+    ],
+    pitfalls: "Cycle detection using plain DFS is O(V+E) per edge and too slow. You MUST use Union-Find with path compression.",
+    example: { input: "5-node Adjacency Matrix", output: "MST total weight = 16" },
+    code: `/**
+ * @file 04b_KruskalMST.c
+ * @brief Kruskal's MST Algorithm
+ */
+typedef struct { int u, v, w; } Edge;
+
+int findParent(int parent[], int i) {
+    if (parent[i] == i) return i;
+    return parent[i] = findParent(parent, parent[i]); /* Path compression */
+}
+
+void unionSets(int parent[], int rank[], int x, int y) {
+    int rX = findParent(parent, x), rY = findParent(parent, y);
+    if (rank[rX] < rank[rY]) parent[rX] = rY;
+    else if (rank[rX] > rank[rY]) parent[rY] = rX;
+    else { parent[rY] = rX; rank[rX]++; }
+}
+
+void kruskalMST(int graph[V][V]) {
+    /* ... extract and sort edges ... */
+    int edgesInMST = 0;
+    for (int i = 0; i < edgeCount && edgesInMST < V - 1; i++) {
+        int rootU = findParent(parent, edges[i].u);
+        int rootV = findParent(parent, edges[i].v);
+        if (rootU != rootV) {
+            unionSets(parent, rank, rootU, rootV);
+            edgesInMST++;
+        }
+    }
+}`
+  },
+  {
+    id: "insertion",
+    file: "05_InsertionSort.c",
+    folder: "sorting",
+    tag: "SORT",
+    color: "#5c9df1",
+    title: "5 · Insertion Sort",
+    desc: "Sorts the array by shifting elements out of the way to insert a 'key' element into its correct spot. Models Decrease-by-1.",
+    libraries: ["stdio.h"],
+    concepts: ["Decrease & Conquer", "Online sorting", "In-place shifts"],
+    useCase: "Nearly sorted arrays, small datasets, dynamic online streams.",
+    time: "O(n²) avg/worst · O(n) best",
+    space: "O(1) auxiliary",
+    logic: [
+      "For each element <code>arr[i]</code> (the <b>key</b>), loop backwards from <code>j = i-1</code> down to <code>0</code>.",
+      "Shift all elements <code>arr[j] > key</code> one spot to the right to open a gap.",
+      "Insert the <b>key</b> into its correct slot at <code>arr[j + 1]</code>."
+    ],
+    pitfalls: "Using swaps instead of shifts (slower memory ops) or missing the 'j >= 0' boundary check which causes segfaults.",
+    example: { input: "[64, 34, 25, 12, 22, 11, 90]", output: "[11, 12, 22, 25, 34, 64, 90]" },
+    code: `/**
+ * @file 05_InsertionSort.c
+ * @brief Insertion Sort (Decrease and Conquer)
+ */
+void insertionSort(int arr[], int n) {
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j]; /* Shift right */
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}`
+  },
+  {
+    id: "topo",
+    file: "06_TopologicalSort.c",
+    folder: "graph",
+    tag: "GRAPH",
+    color: "#c586c0",
+    title: "6 · Topological Sorting (DFS)",
+    desc: "Linear ordering of vertices in a Directed Acyclic Graph (DAG) such that for every edge u -> v, u comes before v.",
+    libraries: ["stdio.h"],
+    concepts: ["Directed Acyclic Graph (DAG)", "DFS post-order", "Stack recording"],
+    useCase: "Task scheduling, course prerequisite resolution.",
+    time: "O(v²) (using adjacency matrix)",
+    space: "O(v) (Visited array, stack)",
+    logic: [
+      "Keep a <code>visited[]</code> array and a <code>stack[]</code> representing the topological order.",
+      "DFS: Mark current node as visited, explore unvisited neighbors.",
+      "After visiting all descendants of node <code>u</code>, push <code>u</code> to the stack (Post-order)."
+    ],
+    pitfalls: "Pre-order tracking instead of post-order. A vertex MUST be placed in the stack only after all its descendants have been fully explored.",
+    example: { input: "6-node DAG Adjacency Matrix", output: "Topological Order: 4 5 0 2 3 1" },
+    code: `/**
+ * @file 06_TopologicalSort.c
+ * @brief Topological Sort using DFS
+ */
+#define V 6
+
+void dfs(int u, int graph[V][V], int visited[], int stack[], int *idx) {
+    visited[u] = 1;
+    for (int v = 0; v < V; v++) {
+        if (graph[u][v] && !visited[v]) {
+            dfs(v, graph, visited, stack, idx);
+        }
+    }
+    stack[--(*idx)] = u; /* Record in post-order */
+}
+
+void topologicalSort(int graph[V][V]) {
+    int visited[V] = {0}, stack[V], idx = V;
+    for (int i = 0; i < V; i++) {
+        if (!visited[i]) dfs(i, graph, visited, stack, &idx);
+    }
+}`
+  },
+  {
+    id: "floyd",
+    file: "08_FloydWarshall.c",
+    folder: "graph",
+    tag: "GRAPH",
+    color: "#c586c0",
+    title: "8 · Floyd–Warshall Algorithm",
+    desc: "An all-pairs shortest path algorithm using Dynamic Programming. Evaluates routes through intermediate vertices.",
+    libraries: ["stdio.h"],
+    concepts: ["Dynamic Programming", "All-Pairs Shortest Path", "Relaxation"],
+    useCase: "Shortest paths between all pairs of nodes in small dense graphs.",
+    time: "O(v³)",
+    space: "O(v²) (Distance Matrix)",
+    logic: [
+      "Initialize distance matrix <code>dist[][]</code>.",
+      "Outer loop <code>k</code>: intermediate vertex.",
+      "Inner loops <code>i</code>, <code>j</code>: source and destination.",
+      "Update <code>dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])</code>."
+    ],
+    pitfalls: "Loop order is critical: the intermediate node 'k' MUST be the outermost loop. Beware of integer overflow when adding INF + INF.",
+    example: { input: "4-node Directed Matrix", output: "All-pairs Shortest Path Matrix" },
+    code: `/**
+ * @file 08_FloydWarshall.c
+ * @brief Floyd-Warshall DP Algorithm
+ */
+#define V 4
+#define INF 99999
+
+void floydWarshall(int graph[V][V]) {
+    int dist[V][V];
+    for (int i = 0; i < V; i++) 
+        for (int j = 0; j < V; j++) 
+            dist[i][j] = graph[i][j];
+            
+    for (int k = 0; k < V; k++) {
+        for (int i = 0; i < V; i++) {
+            for (int j = 0; j < V; j++) {
+                if (dist[i][k] != INF && dist[k][j] != INF &&
+                    dist[i][k] + dist[k][j] < dist[i][j]) {
+                    dist[i][j] = dist[i][k] + dist[k][j];
+                }
+            }
+        }
+    }
+}`
+  },
+  {
+    id: "nqueens",
+    file: "09_NQueens.c",
+    folder: "graph",
+    tag: "BACKTRACK",
+    color: "#e06c75",
+    title: "9 · N-Queens Problem",
+    desc: "Places N queens on an N x N chessboard so that no two queens threaten each other. Employs recursive backtracking.",
+    libraries: ["stdio.h", "stdlib.h"],
+    concepts: ["Backtracking", "Constraint satisfaction", "1D board representation"],
+    useCase: "Solving combinatorial problems.",
+    time: "O(n!) worst-case",
+    space: "O(n) auxiliary",
+    logic: [
+      "Use optimized 1D array: <code>board[row] = col</code>.",
+      "Start at <code>row = 0</code> and iterate column <code>col = 0..N-1</code>.",
+      "Check safety: No queen in same column or diagonals.",
+      "If safe, place queen and recurse <code>row + 1</code>. Explicit backtracking happens by overwriting."
+    ],
+    pitfalls: "Using a 2D NxN matrix instead of a 1D array. A 1D array makes it extremely fast and simple to check diagonals via 'abs(c - col) == row - r'.",
+    example: { input: "Board Size: N = 4", output: "Solutions matching Queen positions" },
+    code: `/**
+ * @file 09_NQueens.c
+ * @brief N-Queens Backtracking Solver
+ */
+#include <stdlib.h>
+#define N 4
+
+int isSafe(const int board[], int row, int col) {
+    for (int r = 0; r < row; r++) {
+        int c = board[r];
+        if (c == col || abs(c - col) == row - r) return 0;
+    }
+    return 1;
+}
+
+void solveQueens(int board[], int row, int *sols) {
+    if (row == N) { (*sols)++; return; }
+    for (int col = 0; col < N; col++) {
+        if (isSafe(board, row, col)) {
+            board[row] = col;
+            solveQueens(board, row + 1, sols);
+            /* Implicit backtrack */
+        }
+    }
+}`
+  },
+  {
+    id: "tsp",
+    file: "10_TSP.c",
+    folder: "graph",
+    tag: "BACKTRACK",
+    color: "#e06c75",
+    title: "10 · Travelling Salesperson (TSP)",
+    desc: "Finds the shortest possible cyclic route visiting each city exactly once.",
+    libraries: ["stdio.h", "limits.h"],
+    concepts: ["NP-hard problem", "Hamiltonian Cycle", "Exhaustive backtracking"],
+    useCase: "Logistics, route planning.",
+    time: "O((n-1)!) worst-case",
+    space: "O(n) auxiliary",
+    logic: [
+      "Fix starting city as <code>0</code> and mark it visited.",
+      "Explore all unvisited neighbor cities recursively. Increment cost.",
+      "When all <code>V</code> cities visited, add cost of returning to city <code>0</code>.",
+      "If total cost < <code>minCost</code>, update optimal path."
+    ],
+    pitfalls: "Forgetting to verify the final return edge ('dist[pos][0] > 0') before declaring a cycle. Always remember the explicit 'visited[next] = 0' backtrack step.",
+    example: { input: "4-city Adjacency Matrix", output: "Minimum Tour Cost: 80" },
+    code: `/**
+ * @file 10_TSP.c
+ * @brief TSP Backtracking
+ */
+#define V 4
+
+void tsp(int dist[V][V], int visited[], int pos, int count, int cost, int *minCost) {
+    if (count == V) {
+        if (dist[pos][0] > 0) {
+            int totalCost = cost + dist[pos][0];
+            if (totalCost < *minCost) *minCost = totalCost;
+        }
+        return;
+    }
+    
+    for (int next = 0; next < V; next++) {
+        if (!visited[next] && dist[pos][next] > 0) {
+            visited[next] = 1;
+            tsp(dist, visited, next, count + 1, cost + dist[pos][next], minCost);
+            visited[next] = 0; /* Backtrack */
+        }
+    }
+}`
+  }
+];
+
+    
+    // ============================================================
+// SIMULATION ENGINE & STATE
+// ============================================================
+let activeInterval = null;
+let activeGen = null;
+let activeState = null;
+let currentAlgoId = "welcome";
+let speedMs = 400; // default delay
+let isPlaying = false;
+
+// Shared Graph Constants
+const V = 5; // Prim/Kruskal Graph Vertices
+const GraphNodes = [
+  { x: 80, y: 120, label: "0" },
+  { x: 190, y: 50, label: "1" },
+  { x: 300, y: 120, label: "2" },
+  { x: 130, y: 210, label: "3" },
+  { x: 250, y: 210, label: "4" }
+];
+
+const GraphMatrix = [
+  [0, 2, 0, 6, 0],
+  [2, 0, 3, 8, 5],
+  [0, 3, 0, 0, 7],
+  [6, 8, 0, 0, 9],
+  [0, 5, 7, 9, 0]
+];
+
+// Topological Sort DAG Constants
+const TopoV = 6;
+const TopoNodes = [
+  { x: 190, y: 120, label: "0" },
+  { x: 310, y: 180, label: "1" },
+  { x: 190, y: 50,  label: "2" },
+  { x: 310, y: 50,  label: "3" },
+  { x: 70,  y: 180, label: "4" },
+  { x: 70,  y: 50,  label: "5" }
+];
+const TopoEdges = [
+  { u: 5, v: 2 }, { u: 5, v: 0 },
+  { u: 4, v: 0 }, { u: 4, v: 1 },
+  { u: 2, v: 3 }, { u: 3, v: 1 }
+];
+
+// TSP Constants
+const TspV = 4;
+const TspNodes = [
+  { x: 90, y: 70, label: "0" },
+  { x: 270, y: 70, label: "1" },
+  { x: 270, y: 190, label: "2" },
+  { x: 90, y: 190, label: "3" }
+];
+const TspMatrix = [
+  [0, 10, 15, 20],
+  [10, 0, 35, 25],
+  [15, 35, 0, 30],
+  [20, 25, 30, 0]
+];
+
+// ============================================================
+// GENERATORS FOR STEP-BY-STEP ANIMATION
+// ============================================================
+
+// 1. Bubble Sort Generator
+function* bubbleSortGen(arr) {
+  let n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - i - 1; j++) {
+      yield { type: "compare", indices: [j, j + 1], arr: [...arr], msg: `Comparing arr[${j}] (${arr[j]}) and arr[${j+1}] (${arr[j+1]})` };
+      if (arr[j] > arr[j + 1]) {
+        let temp = arr[j];
+        arr[j] = arr[j + 1];
+        arr[j + 1] = temp;
+        swapped = true;
+        yield { type: "swap", indices: [j, j + 1], arr: [...arr], msg: `Swapped arr[${j}] and arr[${j+1}]` };
+      }
+    }
+    // mark sorted element
+    yield { type: "sorted-pass", sortedIndex: n - i - 1, arr: [...arr], msg: `Pass ${i+1} complete. Element ${arr[n-i-1]} is in its final position.` };
+    if (!swapped) {
+      yield { type: "info", arr: [...arr], msg: "No swaps in this pass. Array is fully sorted!" };
+      break;
+    }
+  }
+  yield { type: "sorted", arr: [...arr], msg: "Bubble Sort complete!" };
+}
+
+// 2. Selection Sort Generator
+function* selectionSortGen(arr) {
+  let n = arr.length;
+  for (let i = 0; i < n - 1; i++) {
+    let minIdx = i;
+    yield { type: "compare", indices: [i], minIdx: minIdx, arr: [...arr], msg: `Starting pass ${i+1}. Assuming current index ${i} (${arr[i]}) is the minimum.` };
+    for (let j = i + 1; j < n; j++) {
+      yield { type: "compare", indices: [j, minIdx], minIdx: minIdx, arr: [...arr], msg: `Comparing arr[${j}] (${arr[j]}) with current minimum arr[${minIdx}] (${arr[minIdx]})` };
+      if (arr[j] < arr[minIdx]) {
+        minIdx = j;
+        yield { type: "compare", indices: [j], minIdx: minIdx, arr: [...arr], msg: `New minimum found at index ${minIdx} (${arr[minIdx]})` };
+      }
+    }
+    if (minIdx !== i) {
+      let temp = arr[i];
+      arr[i] = arr[minIdx];
+      arr[minIdx] = temp;
+      yield { type: "swap", indices: [i, minIdx], arr: [...arr], msg: `Swapping index ${i} (${arr[minIdx]}) and minimum index ${minIdx} (${arr[i]})` };
+    }
+    yield { type: "sorted-pass", sortedIndex: i, arr: [...arr], msg: `Element ${arr[i]} is now sorted.` };
+  }
+  yield { type: "sorted", arr: [...arr], msg: "Selection Sort complete!" };
+}
+
+// 3. Insertion Sort Generator
+function* insertionSortGen(arr) {
+  let n = arr.length;
+  for (let i = 1; i < n; i++) {
+    let key = arr[i];
+    let j = i - 1;
+    yield { type: "compare", indices: [i], key: key, arr: [...arr], msg: `Picking key arr[${i}] = ${key} to insert into sorted prefix arr[0..${i-1}]` };
+    
+    while (j >= 0 && arr[j] > key) {
+      yield { type: "compare", indices: [j, j + 1], key: key, arr: [...arr], msg: `arr[${j}] (${arr[j]}) > key (${key}). Shifting right.` };
+      arr[j + 1] = arr[j];
+      j--;
+      yield { type: "swap", indices: [j + 1, j + 2], key: key, arr: [...arr], msg: `Shifted value to index ${j+2}` };
+    }
+    arr[j + 1] = key;
+    yield { type: "swap", indices: [j + 1], key: key, arr: [...arr], msg: `Inserted key ${key} at position ${j + 1}` };
+  }
+  yield { type: "sorted", arr: [...arr], msg: "Insertion Sort complete!" };
+}
+
+// 4. Merge Sort Generator (Recursive)
+function* mergeSortGen(arr, l, r) {
+  if (l < r) {
+    let mid = Math.floor(l + (r - l) / 2);
+    yield* mergeSortGen(arr, l, mid);
+    yield* mergeSortGen(arr, mid + 1, r);
+    yield* mergeGen(arr, l, mid, r);
+  }
+}
+function* mergeGen(arr, l, m, r) {
+  let n1 = m - l + 1;
+  let n2 = r - m;
+  let L = arr.slice(l, m + 1);
+  let R = arr.slice(m + 1, r + 1);
+  
+  yield { type: "compare", indices: [l, r], arr: [...arr], msg: `Merging subarrays arr[${l}..${m}] and arr[${m+1}..${r}]` };
+  
+  let i = 0, j = 0, k = l;
+  while (i < n1 && j < n2) {
+    yield { type: "compare", indices: [l + i, m + 1 + j], arr: [...arr], msg: `Comparing L[${i}] (${L[i]}) and R[${j}] (${R[j]})` };
+    if (L[i] <= R[j]) {
+      arr[k] = L[i];
+      i++;
+    } else {
+      arr[k] = R[j];
+      j++;
+    }
+    k++;
+    yield { type: "swap", indices: [k - 1], arr: [...arr], msg: `Placed ${arr[k-1]} at index ${k-1}` };
+  }
+  while (i < n1) {
+    arr[k] = L[i];
+    i++; k++;
+    yield { type: "swap", indices: [k - 1], arr: [...arr], msg: `Copied remaining left element ${arr[k-1]} to index ${k-1}` };
+  }
+  while (j < n2) {
+    arr[k] = R[j];
+    j++; k++;
+    yield { type: "swap", indices: [k - 1], arr: [...arr], msg: `Copied remaining right element ${arr[k-1]} to index ${k-1}` };
+  }
+}
+
+// 5. Quick Sort Generator (Recursive with Hoare's Partition Scheme)
+function* quickSortGen(arr, low, high) {
+  if (low < high) {
+    let pi = yield* partitionGen(arr, low, high);
+    yield* quickSortGen(arr, low, pi - 1);
+    yield* quickSortGen(arr, pi + 1, high);
+  }
+}
+function* partitionGen(arr, low, high) {
+  let pivot = arr[low]; // Hoare's scheme chooses first element as pivot
+  yield { type: "compare", indices: [low], pivotIdx: low, arr: [...arr], msg: `Hoare Partition: Selected first element arr[${low}] = ${pivot} as Pivot.` };
+  
+  let i = low;
+  let j = high + 1;
+  
+  while (true) {
+    do {
+      i++;
+      if (i <= high) {
+        yield { type: "compare", indices: [i, low], pivotIdx: low, arr: [...arr], msg: `Left Scan: checking arr[${i}] (${arr[i]}) < pivot (${pivot})` };
+      }
+    } while (i <= high && arr[i] < pivot);
+    
+    do {
+      j--;
+      yield { type: "compare", indices: [j, low], pivotIdx: low, arr: [...arr], msg: `Right Scan: checking arr[${j}] (${arr[j]}) > pivot (${pivot})` };
+    } while (arr[j] > pivot);
+    
+    if (i >= j) {
+      break;
+    }
+    
+    // Swap arr[i] and arr[j]
+    let temp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = temp;
+    yield { type: "swap", indices: [i, j], pivotIdx: low, arr: [...arr], msg: `Pointers haven't crossed. Swapped out-of-order element arr[${i}] and arr[${j}]` };
+  }
+  
+  // Swap pivot (A[low]) with A[j]
+  let temp = arr[low];
+  arr[low] = arr[j];
+  arr[j] = temp;
+  yield { type: "swap", indices: [low, j], pivotIdx: j, arr: [...arr], msg: `Pointers crossed (i >= j). Placed pivot into final index ${j} (swapped with arr[${low}])` };
+  
+  return j;
+}
+
+// 6. Heap Sort Generator
+function* heapSortGen(arr) {
+  let n = arr.length;
+  yield { type: "info", arr: [...arr], msg: "Phase 1: Converting the array into a Max-Heap bottom-up." };
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    yield* heapifyGen(arr, n, i);
+  }
+  yield { type: "info", arr: [...arr], msg: "Max-Heap established. Phase 2: Extracting elements." };
+  for (let i = n - 1; i > 0; i--) {
+    yield { type: "compare", indices: [0, i], arr: [...arr], msg: `Extracting root (max: ${arr[0]}) by swapping with last unsorted leaf arr[${i}] (${arr[i]})` };
+    let temp = arr[0];
+    arr[0] = arr[i];
+    arr[i] = temp;
+    yield { type: "swap", indices: [0, i], arr: [...arr], heapSize: i, msg: `Placed maximum at sorted index ${i}. Heapifying remaining ${i} elements.` };
+    yield* heapifyGen(arr, i, 0);
+  }
+  yield { type: "sorted", arr: [...arr], msg: "Heap Sort complete!" };
+}
+function* heapifyGen(arr, n, i) {
+  let largest = i;
+  let left = 2 * i + 1;
+  let right = 2 * i + 2;
+  yield { type: "compare", indices: [i], leftIdx: left, rightIdx: right, arr: [...arr], msg: `Heapifying subtree rooted at index ${i} (value: ${arr[i]})` };
+  
+  if (left < n && arr[left] > arr[largest]) largest = left;
+  if (right < n && arr[right] > arr[largest]) largest = right;
+  
+  if (largest !== i) {
+    let temp = arr[i];
+    arr[i] = arr[largest];
+    arr[largest] = temp;
+    yield { type: "swap", indices: [i, largest], arr: [...arr], msg: `Swapped parent index ${i} with larger child index ${largest}` };
+    yield* heapifyGen(arr, n, largest);
+  }
+}
+
+// 7. Brute-Force String Match Generator
+function* bruteForceMatchGen(text, pattern) {
+  let n = text.length;
+  let m = pattern.length;
+  for (let i = 0; i <= n - m; i++) {
+    let j = 0;
+    yield { type: "compare", pos: i, j: 0, matched: false, msg: `Aligning pattern at text index ${i}` };
+    while (j < m) {
+      yield { type: "compare", pos: i, j: j, textChar: text[i+j], patChar: pattern[j], msg: `Comparing text[${i+j}] ('${text[i+j]}') and pattern[${j}] ('${pattern[j]}')` };
+      if (text[i + j] === pattern[j]) {
+        j++;
+        yield { type: "match", pos: i, j: j, msg: `Match at text[${i+j-1}]! Advancing pattern index.` };
+      } else {
+        yield { type: "mismatch", pos: i, j: j, msg: `Mismatch! Character '${text[i+j]}' !== '${pattern[j]}'. Sliding pattern.` };
+        break;
+      }
+    }
+    if (j === m) {
+      yield { type: "found", pos: i, msg: `Success! Pattern matches fully starting at index ${i}` };
+      return;
+    }
+  }
+  yield { type: "notfound", msg: "Pattern search completed. No matches found." };
+}
+
+// 8. Prim's MST Generator
+function* primsGen(graph) {
+  let key = Array(V).fill(Infinity);
+  let parent = Array(V).fill(-1);
+  let inMST = Array(V).fill(false);
+  key[0] = 0;
+  
+  yield { type: "init", key: [...key], parent: [...parent], inMST: [...inMST], msg: "Prim initialized: start from Node 0 (key=0)" };
+  
+  for (let count = 0; count < V; count++) {
+    let minKeyVal = Infinity;
+    let u = -1;
+    for (let v = 0; v < V; v++) {
+      if (!inMST[v] && key[v] < minKeyVal) {
+        minKeyVal = key[v];
+        u = v;
+      }
+    }
+    if (u === -1) break;
+    inMST[u] = true;
+    yield { type: "selectNode", u: u, parent: parent[u], key: [...key], inMST: [...inMST], msg: `Selected node ${u} with minimum key value ${key[u]}` };
+    
+    for (let v = 0; v < V; v++) {
+      if (graph[u][v] && !inMST[v]) {
+        yield { type: "checkEdge", u: u, v: v, weight: graph[u][v], inMST: [...inMST], key: [...key], parent: [...parent], msg: `Checking adjacent edge (${u} - ${v}) with weight ${graph[u][v]}` };
+        if (graph[u][v] < key[v]) {
+          parent[v] = u;
+          key[v] = graph[u][v];
+          yield { type: "relaxEdge", u: u, v: v, key: [...key], parent: [...parent], inMST: [...inMST], msg: `Edge (${u} - ${v}) is cheaper! Updating key[${v}] = ${graph[u][v]} and parent[${v}] = ${u}` };
+        }
+      }
+    }
+  }
+  yield { type: "done", key: [...key], parent: [...parent], inMST: [...inMST], msg: "Prim MST construction finished!" };
+}
+
+// 9. Kruskal's MST Generator
+function* kruskalsGen(graph) {
+  let edges = [];
+  for (let i = 0; i < V; i++) {
+    for (let j = i + 1; j < V; j++) {
+      if (graph[i][j]) {
+        edges.push({ u: i, v: j, w: graph[i][j] });
+      }
+    }
+  }
+  edges.sort((a, b) => a.w - b.w);
+  let parent = Array(V).fill(0).map((_, i) => i);
+  
+  function find(i) {
+    if (parent[i] === i) return i;
+    return parent[i] = find(parent[i]);
+  }
+  
+  yield { type: "init", edges: edges, parent: [...parent], msg: "Extracted and sorted all graph edges by weight." };
+  
+  let takenCount = 0;
+  let mstEdges = [];
+  for (let i = 0; i < edges.length && takenCount < V - 1; i++) {
+    let edge = edges[i];
+    yield { type: "checkEdge", edgeIndex: i, edge: edge, parent: [...parent], mstEdges: [...mstEdges], msg: `Examining cheapest edge: (${edge.u} - ${edge.v}) of weight ${edge.w}` };
+    
+    let rU = find(edge.u);
+    let rV = find(edge.v);
+    if (rU !== rV) {
+      parent[rU] = rV;
+      mstEdges.push(edge);
+      takenCount++;
+      yield { type: "acceptEdge", edgeIndex: i, edge: edge, parent: [...parent], mstEdges: [...mstEdges], msg: `Nodes in different components. Added edge (${edge.u} - ${edge.v}) to MST.` };
+    } else {
+      yield { type: "rejectEdge", edgeIndex: i, edge: edge, parent: [...parent], mstEdges: [...mstEdges], msg: `Edge (${edge.u} - ${edge.v}) forms a cycle (roots are same: ${rU}). Skipped.` };
+    }
+  }
+  yield { type: "done", edges: edges, parent: [...parent], mstEdges: [...mstEdges], msg: "Kruskal MST complete! Edges in MST = V - 1." };
+}
+
+// 10. Floyd-Warshall Generator
+function* floydGen(graph) {
+  let dist = [];
+  for (let i = 0; i < 4; i++) {
+    dist.push([...graph[i]]);
+  }
+  yield { type: "init", dist: JSON.parse(JSON.stringify(dist)), msg: "Copied adjacency matrix as distance matrix." };
+  
+  for (let k = 0; k < 4; k++) {
+    yield { type: "setK", k: k, dist: JSON.parse(JSON.stringify(dist)), msg: `Considering node ${k} as intermediate waypoint.` };
+    for (let i = 0; i < 4; i++) {
+      for (let j = 0; j < 4; j++) {
+        if (i === j) continue;
+        let bypass = dist[i][k] + dist[k][j];
+        yield { type: "checkCells", k: k, i: i, j: j, bypass: bypass, dist: JSON.parse(JSON.stringify(dist)), msg: `Check path ${i} -> ${k} -> ${j} (cost: ${bypass}) vs current ${i} -> ${j} (cost: ${dist[i][j]})` };
+        if (dist[i][k] !== Infinity && dist[k][j] !== Infinity && bypass < dist[i][j]) {
+          dist[i][j] = bypass;
+          yield { type: "updateCell", k: k, i: i, j: j, bypass: bypass, dist: JSON.parse(JSON.stringify(dist)), msg: `Shorter route found! dist[${i}][${j}] updated to ${bypass}` };
+        }
+      }
+    }
+  }
+  yield { type: "done", dist: dist, msg: "All-Pairs Shortest Path distances computed." };
+}
+
+// 11. Topological Sort (DFS) Generator
+function* topoSortGen(graph) {
+  let visited = Array(TopoV).fill(false);
+  let activeNodes = Array(TopoV).fill(false);
+  let order = [];
+  
+  yield { type: "init", visited: [...visited], activeNodes: [...activeNodes], order: [...order], msg: "Initialized Topological Sort. Launching DFS sweep." };
+  
+  for (let i = 0; i < TopoV; i++) {
+    if (!visited[i]) {
+      yield* dfsTopo(i);
+    }
+  }
+  
+  function* dfsTopo(u) {
+    visited[u] = true;
+    activeNodes[u] = true;
+    yield { type: "visitNode", u: u, visited: [...visited], activeNodes: [...activeNodes], order: [...order], msg: `DFS: Visiting vertex ${u}` };
+    
+    for (let v = 0; v < TopoV; v++) {
+      if (graph[u][v]) {
+        yield { type: "checkEdge", u: u, v: v, visited: [...visited], activeNodes: [...activeNodes], order: [...order], msg: `Checking directed edge ${u} -> ${v}` };
+        if (!visited[v]) {
+          yield* dfsTopo(v);
+        }
+      }
+    }
+    activeNodes[u] = false;
+    order.unshift(u);
+    yield { type: "pushStack", u: u, visited: [...visited], activeNodes: [...activeNodes], order: [...order], msg: `Finished node ${u}. Prepending it to ordering.` };
+  }
+  
+  yield { type: "done", visited: [...visited], activeNodes: [...activeNodes], order: [...order], msg: "Topological ordering computed!" };
+}
+
+// 12. N-Queens Backtracking Generator
+function* nqueensGen(board, row) {
+  if (row === 4) {
+    yield { type: "solution", board: [...board], msg: "Solution found! 4 queens placed successfully." };
+    return true;
+  }
+  
+  for (let col = 0; col < 4; col++) {
+    board[row] = col;
+    yield { type: "checkSafe", board: [...board], row: row, col: col, msg: `Checking space (${row}, ${col})` };
+    
+    let safe = true;
+    for (let r = 0; r < row; r++) {
+      let c = board[r];
+      if (c === col || Math.abs(c - col) === row - r) {
+        safe = false;
+        yield { type: "conflict", board: [...board], row: row, col: col, conflictRow: r, conflictCol: c, msg: `Conflict: Queen at row ${r} threatens (${row}, ${col})` };
+        break;
+      }
+    }
+    
+    if (safe) {
+      yield { type: "placeQueen", board: [...board], row: row, col: col, msg: `Position safe! Placing queen at (${row}, ${col}) and moving to row ${row+1}` };
+      let pathFound = yield* nqueensGen(board, row + 1);
+      if (pathFound) return true; // halt at first solution for visualizer
+    }
+    board[row] = -1;
+    yield { type: "backtrack", board: [...board], row: row, col: col, msg: `Backtracking: removing queen from (${row}, ${col})` };
+  }
+  return false;
+}
+
+// 13. TSP Backtracking Generator
+function* tspGen(dist) {
+  let visited = Array(TspV).fill(false);
+  let path = Array(TspV).fill(-1);
+  let bestPath = Array(TspV).fill(-1);
+  let minCost = Infinity;
+  
+  visited[0] = true;
+  path[0] = 0;
+  
+  yield { type: "init", visited: [...visited], path: [...path], bestPath: [...bestPath], minCost: minCost, currentCost: 0, msg: "Start TSP: Fix starting city at Node 0." };
+  
+  yield* tspRec(0, 1, 0);
+  
+  function* tspRec(pos, count, cost) {
+    if (count === TspV) {
+      let returnCost = dist[pos][0];
+      let totalCost = cost + returnCost;
+      path.push(0); // visual helper
+      yield { type: "checkTour", path: [...path], currentCost: totalCost, bestPath: [...bestPath], minCost: minCost, msg: `Cycle complete: Cost is ${cost} + ${returnCost} (return) = ${totalCost}` };
+      path.pop();
+      
+      if (totalCost < minCost) {
+        minCost = totalCost;
+        bestPath = [...path];
+        yield { type: "newBest", path: [...path], bestPath: [...bestPath], minCost: minCost, currentCost: totalCost, msg: `New optimal tour discovered! Cost: ${minCost}` };
+      }
+      return;
+    }
+    
+    for (let next = 1; next < TspV; next++) {
+      if (!visited[next] && dist[pos][next] > 0) {
+        visited[next] = true;
+        path[count] = next;
+        let edgeCost = dist[pos][next];
+        yield { type: "visitCity", next: next, visited: [...visited], path: [...path], currentCost: cost + edgeCost, bestPath: [...bestPath], minCost: minCost, msg: `Move from city ${pos} to ${next} (edge cost: ${edgeCost})` };
+        
+        yield* tspRec(next, count + 1, cost + edgeCost);
+        
+        visited[next] = false;
+        path[count] = -1;
+        yield { type: "backtrack", pos: pos, next: next, visited: [...visited], path: [...path], currentCost: cost, bestPath: [...bestPath], minCost: minCost, msg: `Backtracking: returning to city ${pos}` };
+      }
+    }
+  }
+  yield { type: "done", bestPath: [...bestPath], minCost: minCost, msg: `TSP Search Finished. Shortest Route Cost: ${minCost}` };
+}
+
+// ============================================================
+// VISUALIZER RENDER ROUTINES
+// ============================================================
+
+function updateVisualizerUI(state) {
+  if (!state) return;
+  
+  // Update log console
+  const consoleLog = document.getElementById("consoleLog");
+  if (consoleLog && state.msg) {
+    consoleLog.innerHTML = `<span class="prompt">&gt;</span>${state.msg}`;
+  }
+  
+  const vp = document.getElementById("visViewport");
+  if (!vp) return;
+  
+  // Render based on active category
+  if (["bubble", "selection", "insertion", "merge", "quick", "heap"].includes(currentAlgoId)) {
+    renderSortingBars(vp, state);
+  } else if (currentAlgoId === "string-match") {
+    renderStringMatching(vp, state);
+  } else if (currentAlgoId === "prim") {
+    renderPrimGraph(vp, state);
+  } else if (currentAlgoId === "kruskal") {
+    renderKruskalGraph(vp, state);
+  } else if (currentAlgoId === "floyd") {
+    renderFloydMatrix(vp, state);
+  } else if (currentAlgoId === "topo") {
+    renderTopoGraph(vp, state);
+  } else if (currentAlgoId === "nqueens") {
+    renderNQueensBoard(vp, state);
+  } else if (currentAlgoId === "tsp") {
+    renderTspGraph(vp, state);
+  }
+}
+
+// 1. Sorting Bars Renderer
+function renderSortingBars(vp, state) {
+  let arr = state.arr || [];
+  let cmp = state.indices || [];
+  
+  let html = `<div class="sort-container">`;
+  arr.forEach((val, idx) => {
+    let cls = "sort-bar";
+    if (state.type === "sorted") cls += " sorted";
+    else if (cmp.includes(idx)) {
+      cls += (state.type === "swap") ? " swap" : " compare";
+    }
+    if (state.pivotIdx === idx) cls += " pivot";
+    if (state.sortedIndex === idx || (state.heapSize !== undefined && idx >= state.heapSize)) cls += " sorted";
+    if (state.borderIdx !== undefined && idx === state.borderIdx) cls += " boundary";
+    
+    // Scale height (max value 90 -> 100%)
+    let h = Math.max(15, (val / 90) * 160);
+    html += `
+      <div class="${cls}" style="height:${h}px">
+        <span class="sort-bar-val">${val}</span>
+      </div>`;
+  });
+  html += `</div>`;
+  vp.innerHTML = html;
+}
+
+// 2. String Match Renderer
+function renderStringMatching(vp, state) {
+  const text = "ABABDABACDABABCABAB";
+  const pattern = "ABABCABAB";
+  let shiftPos = state.pos !== undefined ? state.pos : 0;
+  let matchJ = state.j !== undefined ? state.j : -1;
+  
+  let html = `<div class="string-match-vis">`;
+  
+  // Text Row
+  html += `<div class="string-row-wrap"><span class="string-row-label">Text Node</span><div class="char-row">`;
+  for (let i = 0; i < text.length; i++) {
+    let cls = "char-cell";
+    if (state.type === "found" && i >= shiftPos && i < shiftPos + pattern.length) {
+      cls += " match";
+    } else if (i >= shiftPos && i < shiftPos + pattern.length) {
+      let relativeJ = i - shiftPos;
+      if (relativeJ < matchJ) {
+        cls += " match";
+      } else if (relativeJ === matchJ) {
+        cls += (state.type === "mismatch") ? " mismatch" : " compare";
+      }
+    }
+    if (i === shiftPos) cls += " active-start";
+    html += `<div class="${cls}">${text[i]}</div>`;
+  }
+  html += `</div></div>`;
+  
+  // Pattern Row
+  html += `<div class="string-row-wrap" style="margin-left:${shiftPos * 34}px"><span class="string-row-label">Pattern</span><div class="char-row">`;
+  for (let j = 0; j < pattern.length; j++) {
+    let cls = "char-cell";
+    if (state.type === "found") {
+      cls += " match";
+    } else if (j < matchJ) {
+      cls += " match";
+    } else if (j === matchJ) {
+      cls += (state.type === "mismatch") ? " mismatch" : " compare";
+    }
+    html += `<div class="${cls}">${pattern[j]}</div>`;
+  }
+  html += `</div></div></div>`;
+  
+  vp.innerHTML = html;
+}
+
+// 3. Prim Graph Renderer
+function renderPrimGraph(vp, state) {
+  let key = state.key || [];
+  let parent = state.parent || [];
+  let inMST = state.inMST || [];
+  
+  let u = state.u !== undefined ? state.u : -1;
+  let activeV = state.v !== undefined ? state.v : -1;
+  
+  let svg = `<svg class="graph-svg">
+    <defs>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+      </filter>
+    </defs>`;
+  
+  // Draw edges
+  for (let i = 0; i < V; i++) {
+    for (let j = i + 1; j < V; j++) {
+      let weight = GraphMatrix[i][j];
+      if (weight > 0) {
+        let n1 = GraphNodes[i];
+        let n2 = GraphNodes[j];
+        
+        let cls = "edge-line";
+        // Check if edge is in MST
+        let isMstEdge = (parent[i] === j || parent[j] === i) && (inMST[i] && inMST[j]);
+        if (isMstEdge) cls += " mst";
+        else if ((u === i && activeV === j) || (u === j && activeV === i)) {
+          cls += " checking";
+        }
+        
+        svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" class="${cls}" />`;
+        // Weight Label
+        let midX = (n1.x + n2.x) / 2;
+        let midY = (n1.y + n2.y) / 2 - 6;
+        svg += `<text x="${midX}" y="${midY}" class="edge-weight" text-anchor="middle">${weight}</text>`;
+      }
+    }
+  }
+  
+  // Draw nodes
+  GraphNodes.forEach((node, idx) => {
+    let cls = "node-circle";
+    if (inMST[idx]) cls += " visited";
+    if (idx === u) cls += " active";
+    if (idx === activeV) cls += " active-dfs";
+    
+    let keyText = key[idx] === Infinity ? "∞" : key[idx];
+    let parentText = parent[idx] === -1 ? "-" : parent[idx];
+    
+    svg += `
+      <g filter="url(#shadow)">
+        <circle cx="${node.x}" cy="${node.y}" r="18" class="${cls}" />
+        <text x="${node.x}" y="${node.y}" class="node-text">${node.label}</text>
+        <text x="${node.x}" y="${node.y - 24}" font-size="10" fill="var(--royal)" text-anchor="middle">k:${keyText}</text>
+        <text x="${node.x}" y="${node.y + 28}" font-size="9" fill="var(--text-dim)" text-anchor="middle">p:${parentText}</text>
+      </g>`;
+  });
+  
+  svg += `</svg>`;
+  vp.innerHTML = svg;
+}
+
+// 4. Kruskal Graph Renderer
+function renderKruskalGraph(vp, state) {
+  let parent = state.parent || [];
+  let mstEdges = state.mstEdges || [];
+  let currentEdge = state.edge || null;
+  
+  let svg = `<svg class="graph-svg">
+    <defs>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+      </filter>
+    </defs>`;
+  
+  // Draw edges
+  for (let i = 0; i < V; i++) {
+    for (let j = i + 1; j < V; j++) {
+      let weight = GraphMatrix[i][j];
+      if (weight > 0) {
+        let n1 = GraphNodes[i];
+        let n2 = GraphNodes[j];
+        
+        let cls = "edge-line";
+        let isMst = mstEdges.some(e => (e.u === i && e.v === j) || (e.u === j && e.v === i));
+        if (isMst) cls += " mst";
+        else if (currentEdge && ((currentEdge.u === i && currentEdge.v === j) || (currentEdge.u === j && currentEdge.v === i))) {
+          cls += (state.type === "rejectEdge") ? " rejected" : " checking";
+        }
+        
+        svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" class="${cls}" />`;
+        let midX = (n1.x + n2.x) / 2;
+        let midY = (n1.y + n2.y) / 2 - 6;
+        svg += `<text x="${midX}" y="${midY}" class="edge-weight" text-anchor="middle">${weight}</text>`;
+      }
+    }
+  }
+  
+  // Draw nodes
+  GraphNodes.forEach((node, idx) => {
+    let cls = "node-circle";
+    let isConnected = mstEdges.some(e => e.u === idx || e.v === idx);
+    if (isConnected) cls += " visited";
+    if (currentEdge && (currentEdge.u === idx || currentEdge.v === idx)) cls += " active";
+    
+    svg += `
+      <g filter="url(#shadow)">
+        <circle cx="${node.x}" cy="${node.y}" r="18" class="${cls}" />
+        <text x="${node.x}" y="${node.y}" class="node-text">${node.label}</text>
+        <text x="${node.x}" y="${node.y + 28}" font-size="9" fill="var(--text-dim)" text-anchor="middle">set:${parent[idx]}</text>
+      </g>`;
+  });
+  
+  svg += `</svg>`;
+  vp.innerHTML = svg;
+}
+
+// 5. Floyd-Warshall Matrix Renderer
+function renderFloydMatrix(vp, state) {
+  let dist = state.dist || [];
+  let k = state.k !== undefined ? state.k : -1;
+  let activeI = state.i !== undefined ? state.i : -1;
+  let activeJ = state.j !== undefined ? state.j : -1;
+  
+  let html = `<div style="text-align:center; width:100%;">`;
+  html += `<table class="matrix-table">`;
+  html += `<tr><th></th><th>0</th><th>1</th><th>2</th><th>3</th></tr>`;
+  for (let i = 0; i < 4; i++) {
+    html += `<tr><th>${i}</th>`;
+    for (let j = 0; j < 4; j++) {
+      let val = dist[i][j] === Infinity ? "INF" : dist[i][j];
+      let cls = "";
+      if (i === activeI && j === activeJ) cls = "active-target";
+      else if (i === k && j === k) cls = "active-k";
+      else if (i === activeI && j === k) cls = "active-ik";
+      else if (i === k && j === activeJ) cls = "active-kj";
+      
+      html += `<td class="${cls}">${val}</td>`;
+    }
+    html += `</tr>`;
+  }
+  html += `</table>`;
+  
+  if (k !== -1) {
+    html += `<div style="margin-top:10px; font-size:12px; font-family:var(--font-code); color:var(--text-dim);">`;
+    let costStr = (dist[activeI] && dist[activeI][k] !== Infinity && dist[k] && dist[k][activeJ] !== Infinity) 
+      ? `${dist[activeI][k]} + ${dist[k][activeJ]} = ${dist[activeI][k] + dist[k][activeJ]}` 
+      : "∞";
+    html += `Relaxation: dist[${activeI}][${activeJ}] = min(<b>${dist[activeI] ? dist[activeI][activeJ] : "INF"}</b>, <b>${costStr}</b>)`;
+    html += `</div>`;
+  }
+  html += `</div>`;
+  
+  vp.innerHTML = html;
+}
+
+// 6. Topological Sort Graph Renderer
+function renderTopoGraph(vp, state) {
+  let visited = state.visited || [];
+  let activeNodes = state.activeNodes || [];
+  let order = state.order || [];
+  
+  let activeU = state.u !== undefined ? state.u : -1;
+  let activeV = state.v !== undefined ? state.v : -1;
+  
+  let svg = `<svg class="graph-svg">
+    <defs>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+      </filter>
+      <marker id="arrow" viewBox="0 0 10 10" refX="21" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d93" />
+      </marker>
+      <marker id="arrow-active" viewBox="0 0 10 10" refX="21" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffc66d" />
+      </marker>
+    </defs>`;
+  
+  // Draw directed edges
+  TopoEdges.forEach(e => {
+    let n1 = TopoNodes[e.u];
+    let n2 = TopoNodes[e.v];
+    
+    let cls = "edge-line";
+    let marker = "url(#arrow)";
+    if (activeU === e.u && activeV === e.v) {
+      cls += " checking";
+      marker = "url(#arrow-active)";
+    }
+    
+    svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" class="${cls}" marker-end="${marker}" />`;
+  });
+  
+  // Draw nodes
+  TopoNodes.forEach((node, idx) => {
+    let cls = "node-circle";
+    if (visited[idx]) cls += " visited";
+    if (activeNodes[idx]) cls += " active-dfs";
+    if (idx === activeU) cls += " active";
+    
+    svg += `
+      <g filter="url(#shadow)">
+        <circle cx="${node.x}" cy="${node.y}" r="17" class="${cls}" />
+        <text x="${node.x}" y="${node.y}" class="node-text">${node.label}</text>
+      </g>`;
+  });
+  
+  svg += `</svg>`;
+  
+  // Display stack / final order
+  let orderHtml = `<div style="display:flex; flex-direction:column; gap:4px; width:100%; margin-top:10px;">
+    <div style="font-size:11px; text-transform:uppercase; color:var(--text-dim); font-family:var(--font-code)">Topological Order Stack (Pop left)</div>
+    <div style="display:flex; gap:6px;">`;
+  
+  order.forEach(val => {
+    orderHtml += `<div style="background:var(--royal-dim); border:1px solid var(--royal); color:#fff; font-family:var(--font-code); font-size:12px; padding:4px 10px; border-radius:4px;">${val}</div>`;
+  });
+  
+  if (order.length === 0) {
+    orderHtml += `<div style="color:var(--text-dim); font-size:12px; font-style:italic;">Empty (DFS running...)</div>`;
+  }
+  orderHtml += `</div></div>`;
+  
+  vp.innerHTML = `<div style="width:100%;">${svg}${orderHtml}</div>`;
+}
+
+// 7. N-Queens Chessboard Renderer
+function renderNQueensBoard(vp, state) {
+  let board = state.board || [-1, -1, -1, -1];
+  let activeRow = state.row !== undefined ? state.row : -1;
+  let activeCol = state.col !== undefined ? state.col : -1;
+  
+  let html = `<div class="chess-container">`;
+  html += `<div class="chess-board">`;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      let isDark = (r + c) % 2 === 1;
+      let sqCls = isDark ? "chess-square dark" : "chess-square light";
+      
+      // Highlights
+      if (r === activeRow && c === activeCol) {
+        if (state.type === "conflict") sqCls += " conflict";
+        else if (state.type === "placeQueen") sqCls += " safe-place";
+        else sqCls += " active-check";
+      } else if (state.type === "conflict" && r === state.conflictRow && c === state.conflictCol) {
+        sqCls += " conflict";
+      }
+      
+      let content = "";
+      if (board[r] === c) {
+        content = `<span class="queen-icon">👑</span>`;
+      }
+      html += `<div class="${sqCls}">${content}</div>`;
+    }
+  }
+  html += `</div></div>`;
+  vp.innerHTML = html;
+}
+
+// 8. TSP Graph Renderer
+function renderTspGraph(vp, state) {
+  let path = state.path || [];
+  let bestPath = state.bestPath || [];
+  let minCost = state.minCost !== undefined ? state.minCost : Infinity;
+  let currentCost = state.currentCost !== undefined ? state.currentCost : 0;
+  
+  let svg = `<svg class="graph-svg">
+    <defs>
+      <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
+      </filter>
+    </defs>`;
+  
+  // Draw base matrix edges faintly
+  for (let i = 0; i < TspV; i++) {
+    for (let j = i + 1; j < TspV; j++) {
+      let n1 = TspNodes[i];
+      let n2 = TspNodes[j];
+      svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" stroke="var(--border-soft)" stroke-width="1" />`;
+      let midX = (n1.x + n2.x) / 2;
+      let midY = (n1.y + n2.y) / 2 - 4;
+      svg += `<text x="${midX}" y="${midY}" fill="#4c4f55" font-size="9" text-anchor="middle">${TspMatrix[i][j]}</text>`;
+    }
+  }
+  
+  // Draw current path in yellow
+  for (let i = 0; i < path.length - 1; i++) {
+    let u = path[i];
+    let v = path[i + 1];
+    if (u !== -1 && v !== -1) {
+      let n1 = TspNodes[u];
+      let n2 = TspNodes[v];
+      svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" class="edge-line tour" />`;
+    }
+  }
+  
+  // Draw best path in thick green
+  let activeBestPath = bestPath.filter(x => x !== -1);
+  if (activeBestPath.length === TspV) {
+    for (let i = 0; i < activeBestPath.length; i++) {
+      let u = activeBestPath[i];
+      let v = activeBestPath[(i + 1) % TspV];
+      let n1 = TspNodes[u];
+      let n2 = TspNodes[v];
+      svg += `<line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}" class="edge-line best-tour" opacity="0.65" />`;
+    }
+  }
+  
+  // Draw nodes
+  TspNodes.forEach((node, idx) => {
+    let cls = "node-circle";
+    let pathIdx = path.indexOf(idx);
+    if (pathIdx !== -1) cls += " visited";
+    if (path.length > 0 && path[path.length - 1] === idx) cls += " active";
+    
+    svg += `
+      <g filter="url(#shadow)">
+        <circle cx="${node.x}" cy="${node.y}" r="16" class="${cls}" />
+        <text x="${node.x}" y="${node.y}" class="node-text">${node.label}</text>
+      </g>`;
+  });
+  
+  svg += `</svg>`;
+  
+  // Visual cost display panel
+  let minCostText = minCost === Infinity ? "∞" : minCost;
+  let costBoard = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-top:10px; font-family:var(--font-code); font-size:11.5px;">
+    <div class="mini-card" style="padding:8px 10px;">
+      <h4 style="margin:0 0 4px; font-size:9.5px; color:var(--text-dim);">Current Cost</h4>
+      <span style="font-size:13px; font-weight:bold; color:var(--warn);">${currentCost}</span>
+    </div>
+    <div class="mini-card" style="padding:8px 10px;">
+      <h4 style="margin:0 0 4px; font-size:9.5px; color:var(--text-dim);">Best Cost</h4>
+      <span style="font-size:13px; font-weight:bold; color:var(--ok);">${minCostText}</span>
+    </div>
+  </div>`;
+  
+  vp.innerHTML = `<div style="width:100%;">${svg}${costBoard}</div>`;
+}
+
+// ============================================================
+// PLAYGROUND BINDINGS & PLAY/PAUSE/STEP LOGIC
+// ============================================================
+
+function initVisualizer(algoId) {
+  currentAlgoId = algoId;
+  resetSimulation();
+}
+
+function resetSimulation() {
+  clearInterval(activeInterval);
+  isPlaying = false;
+  
+  const playBtn = document.getElementById("playBtn");
+  if (playBtn) {
+    playBtn.innerHTML = "▶ Play";
+    playBtn.classList.remove("play");
+  }
+  
+  const vp = document.getElementById("visViewport");
+  if (!vp) return;
+  vp.innerHTML = "";
+  
+  // Set up initial activeState based on algorithm
+  if (["bubble", "selection", "insertion", "merge", "quick", "heap"].includes(currentAlgoId)) {
+    let baseArr = [64, 34, 25, 12, 22, 11, 90];
+    activeState = { type: "init", arr: baseArr, msg: "Initialized array. Click Step or Play to start sorting." };
+    if (currentAlgoId === "bubble") activeGen = bubbleSortGen([...baseArr]);
+    else if (currentAlgoId === "selection") activeGen = selectionSortGen([...baseArr]);
+    else if (currentAlgoId === "insertion") activeGen = insertionSortGen([...baseArr]);
+    else if (currentAlgoId === "merge") activeGen = mergeSortGen([...baseArr], 0, baseArr.length - 1);
+    else if (currentAlgoId === "quick") activeGen = quickSortGen([...baseArr], 0, baseArr.length - 1);
+    else if (currentAlgoId === "heap") activeGen = heapSortGen([...baseArr]);
+  } else if (currentAlgoId === "string-match") {
+    activeState = { type: "init", pos: 0, j: 0, msg: "Initialized string and pattern alignment. Ready." };
+    activeGen = bruteForceMatchGen("ABABDABACDABABCABAB", "ABABCABAB");
+  } else if (currentAlgoId === "prim") {
+    activeState = { type: "init", key: Array(V).fill(Infinity), parent: Array(V).fill(-1), inMST: Array(V).fill(false), msg: "Initialized vertex keys to ∞." };
+    activeGen = primsGen(GraphMatrix);
+  } else if (currentAlgoId === "kruskal") {
+    activeState = { type: "init", parent: Array(V).fill(0).map((_, i) => i), mstEdges: [], msg: "Disjoint sets initialized. Sorting edges." };
+    activeGen = kruskalsGen(GraphMatrix);
+  } else if (currentAlgoId === "floyd") {
+    activeState = { type: "init", dist: JSON.parse(JSON.stringify(GraphMatrix)), msg: "Initialized distance matrix. Ready." };
+    // Floyd uses a 4-node graph internally to avoid rendering overflow
+    const FloydAdjMatrix = [
+      [0, 5, Infinity, 10],
+      [Infinity, 0, 3, Infinity],
+      [Infinity, Infinity, 0, 1],
+      [Infinity, Infinity, Infinity, 0]
+    ];
+    activeGen = floydGen(FloydAdjMatrix);
+  } else if (currentAlgoId === "topo") {
+    activeState = { type: "init", visited: Array(TopoV).fill(false), activeNodes: Array(TopoV).fill(false), order: [], msg: "Graph loaded. Ready to run DFS Topological Sort." };
+    const TopoAdjMatrix = Array(TopoV).fill(0).map(() => Array(TopoV).fill(0));
+    TopoEdges.forEach(e => TopoAdjMatrix[e.u][e.v] = 1);
+    activeGen = topoSortGen(TopoAdjMatrix);
+  } else if (currentAlgoId === "nqueens") {
+    let board = [-1, -1, -1, -1];
+    activeState = { type: "init", board: board, msg: "Chessboard empty. Starting row index = 0." };
+    activeGen = nqueensGen(board, 0);
+  } else if (currentAlgoId === "tsp") {
+    activeState = { type: "init", visited: Array(TspV).fill(false), path: Array(TspV).fill(-1), bestPath: Array(TspV).fill(-1), minCost: Infinity, msg: "Ready. Lock starting city 0." };
+    activeGen = tspGen(TspMatrix);
+  }
+  
+  updateVisualizerUI(activeState);
+}
+
+function stepSimulation() {
+  if (!activeGen) return;
+  
+  let next = activeGen.next();
+  if (!next.done) {
+    activeState = next.value;
+    updateVisualizerUI(activeState);
+  } else {
+    clearInterval(activeInterval);
+    isPlaying = false;
+    const playBtn = document.getElementById("playBtn");
+    if (playBtn) {
+      playBtn.innerHTML = "▶ Play";
+      playBtn.classList.remove("play");
+    }
+  }
+}
+
+function togglePlay() {
+  const playBtn = document.getElementById("playBtn");
+  if (!playBtn) return;
+  
+  if (isPlaying) {
+    clearInterval(activeInterval);
+    isPlaying = false;
+    playBtn.innerHTML = "▶ Play";
+    playBtn.classList.remove("play");
+  } else {
+    isPlaying = true;
+    playBtn.innerHTML = "⏸ Pause";
+    playBtn.classList.add("play");
+    activeInterval = setInterval(stepSimulation, speedMs);
+  }
+}
+
+// ============================================================
+// MAIN PAGE ROUTER & TREE RENDER
+// ============================================================
+
+const tree = document.getElementById("tree");
+const content = document.getElementById("content");
+const tabbar = document.getElementById("tabbar");
+
+function buildTree() {
+  const root = document.createElement("div");
+  root.className = "tree-root";
+  root.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> BMS Lab Workspace`;
+  root.addEventListener("click", () => selectAlgo("welcome"));
+  tree.appendChild(root);
+
+  // Group files into CLion folders
+  const groups = {
+    study_materials: { name: "study_materials", open: true, items: [] },
+    sorting: { name: "sorting", open: true, items: [] },
+    string: { name: "string_matching", open: true, items: [] },
+    graph: { name: "graph_algorithms", open: true, items: [] }
+  };
+
+  algorithms.forEach(a => {
+    if (a.welcome) return;
+    if (groups[a.folder]) {
+      groups[a.folder].items.push(a);
+    }
+  });
+
+  Object.values(groups).forEach(g => {
+    const fDiv = document.createElement("div");
+    fDiv.className = "tree-folder";
+    fDiv.id = `folder-${g.name}`;
+    
+    const fHeader = document.createElement("div");
+    fHeader.className = "tree-folder-header";
+    fHeader.innerHTML = `
+      <span class="arrow">▼</span>
+      <svg viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+      <span>${g.name}</span>`;
+      
+    const fContent = document.createElement("div");
+    fContent.className = "tree-folder-content";
+    
+    g.items.forEach(a => {
+      const el = document.createElement("div");
+      el.className = "tree-item";
+      el.dataset.id = a.id;
+      let letter = a.tag.substring(0, 1);
+      el.innerHTML = `
+        <span class="fileicon" style="background:${a.color}">${letter}</span>
+        <span class="meta"><span class="fname">${a.file}</span><span class="ftag">${a.tag}</span></span>`;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectAlgo(a.id);
+      });
+      fContent.appendChild(el);
+    });
+    
+    fHeader.addEventListener("click", () => {
+      fDiv.classList.toggle("collapsed");
+      fHeader.querySelector(".arrow").textContent = fDiv.classList.contains("collapsed") ? "▶" : "▼";
+    });
+    
+    fDiv.appendChild(fHeader);
+    fDiv.appendChild(fContent);
+    tree.appendChild(fDiv);
+  });
+}
+
+function renderWelcome() {
+  const cards = algorithms.filter(a => !a.welcome).map((a, idx) => `
+    <div class="welcome-card" data-goto="${a.id}">
+      <div class="wc-num">${a.file}</div>
+      <div class="wc-title">${a.title.split("·")[1] ? a.title.split("·")[1].trim() : a.title}</div>
+      <div class="wc-complex">${a.time}</div>
+    </div>`).join("");
+
+  content.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="eyebrow"><span class="num">BMS</span> ALGORITHM ANALYSIS &amp; DATA STRUCTURES</div>
+        <h1 class="algo-title">Lab Assessment Dashboard</h1>
+        <p class="algo-desc">Welcome to the interactive project dashboard. All DSA algorithms have been refactored for clarity and compiled under CLion style guidelines. Expand directories in the sidebar to review individual C programs, run interactive step-by-step visualizers, copy source code, and read structured complexity analyses.</p>
+      </div>
+      <div class="section-block">
+        <div class="section-label">Quick Jump Directory</div>
+        <div class="welcome-grid">${cards}</div>
+      </div>
+    </div>`;
+
+  content.querySelectorAll(".welcome-card").forEach(c => {
+    c.addEventListener("click", () => selectAlgo(c.dataset.goto));
+  });
+  
+  tabbar.innerHTML = `<div class="tab"><span class="dotc" style="background:var(--royal)"></span>CMakeLists.txt</div>`;
+  document.getElementById("stTime").textContent = "⏱ Time —";
+  document.getElementById("stSpace").textContent = "▢ Space —";
+  document.getElementById("stLineCol").textContent = "LN 1, COL 1";
+}
+
+function renderAlgo(a) {
+  tabbar.innerHTML = `<div class="tab"><span class="dotc" style="background:${a.color}"></span>${a.file}</div>`;
+
+  const stepsHtml = a.logic.map(s => `<li>${s}</li>`).join("");
+  const libsHtml = a.libraries.map(l => `<span class="chip">#include &lt;${l}&gt;</span>`).join("");
+  const conceptsHtml = a.concepts.map(c => `<span class="chip">${c}</span>`).join("");
+
+  content.innerHTML = `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="eyebrow"><span class="num">${a.tag}</span> ${a.file}</div>
+        <h1 class="algo-title">${a.title}</h1>
+        <p class="algo-desc">${a.desc}</p>
+        <div class="badge-row">
+          <span class="badge time">⏱ Time&nbsp;<b>${a.time}</b></span>
+          <span class="badge space">▢ Space&nbsp;<b>${a.space}</b></span>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE VISUALIZER PLAYGROUND -->
+      <div class="section-block">
+        <div class="section-label">Interactive Playground</div>
+        <div class="visualizer-card">
+          <div class="vis-header">
+            <span class="vis-title">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M11.5 6.027a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm2.5-.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm-3-3a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm-1.5-1.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm0 3a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm12-4.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1zm-3-3a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm-1.5 1.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/></svg>
+              Execution Visualizer
+            </span>
+            <div class="vis-controls">
+              <button class="vis-btn" id="stepBtn">🐾 Step</button>
+              <button class="vis-btn" id="playBtn">▶ Play</button>
+              <button class="vis-btn" id="resetBtn">🔄 Reset</button>
+              <span class="vis-title" style="font-size:11px;">Speed:</span>
+              <input type="range" class="speed-slider" id="speedSlider" min="50" max="1500" value="400">
+            </div>
+          </div>
+          <div class="vis-viewport" id="visViewport"></div>
+          <div class="vis-console" id="consoleLog">
+            <span class="prompt">&gt;</span>Visualizer ready. Click Step or Play to begin...
+          </div>
+        </div>
+      </div>
+
+      <!-- C CODE TAB -->
+      <div class="section-block">
+        <div class="section-label">Optimized CLion C Implementation</div>
+        <div class="code-card">
+          <div class="code-card-bar">
+            <span>${a.file}</span>
+            <button class="copy-btn" data-code-id="${a.id}">⧉ Copy C Source</button>
+          </div>
+          <pre class="codebox"><code class="language-c" id="code-${a.id}"></code></pre>
+        </div>
+      </div>
+
+      <!-- LOGIC & ANALYSIS -->
+      <div class="section-block">
+        <div class="section-label">Detailed Logic Flow</div>
+        <ol class="steps">${stepsHtml}</ol>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label">Key Concepts &amp; Execution Trace</div>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Key Paradigms &amp; Keywords</h4>
+            <div class="chip-row">${conceptsHtml}</div>
+            <h4 style="margin-top:18px;">Libraries Required</h4>
+            <div class="chip-row">${libsHtml}</div>
+            <h4 style="margin-top:18px;">Primary Use Cases</h4>
+            <div class="io-line">${a.useCase}</div>
+          </div>
+          <div class="mini-card">
+            <h4>Adjacency Matrix &amp; Trace</h4>
+            <div class="io-line"><b>Sample Input →</b> ${a.example.input}</div>
+            <div class="io-line"><b>Expected Output →</b> ${a.example.output}</div>
+            <h4 style="margin-top:18px;">Big-O Complexity Summary</h4>
+            <table class="complexity-table">
+              <tr><td>Time Complexity</td><td>${a.time}</td></tr>
+              <tr><td>Space Complexity</td><td>${a.space}</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  // Syntax highlighting
+  const codeEl = document.getElementById(`code-${a.id}`);
+  if (codeEl) {
+    codeEl.textContent = a.code;
+    hljs.highlightElement(codeEl);
+  }
+
+  // Bind copy button
+  content.querySelector(".copy-btn").addEventListener("click", (e) => {
+    navigator.clipboard.writeText(a.code).then(() => {
+      e.target.classList.add("copied");
+      e.target.textContent = "✓ Copied Source";
+      setTimeout(() => {
+        e.target.classList.remove("copied");
+        e.target.textContent = "⧉ Copy C Source";
+      }, 1600);
+    });
+  });
+
+  // Bind visualizer buttons
+  document.getElementById("stepBtn").addEventListener("click", stepSimulation);
+  document.getElementById("playBtn").addEventListener("click", togglePlay);
+  document.getElementById("resetBtn").addEventListener("click", resetSimulation);
+  
+  const slider = document.getElementById("speedSlider");
+  slider.addEventListener("input", (e) => {
+    speedMs = parseInt(e.target.value);
+    if (isPlaying) {
+      clearInterval(activeInterval);
+      activeInterval = setInterval(stepSimulation, speedMs);
+    }
+  });
+
+  // Update status bar
+  document.getElementById("stTime").textContent = `⏱ Time: ${a.time}`;
+  document.getElementById("stSpace").textContent = `▢ Space: ${a.space}`;
+  document.getElementById("stLineCol").textContent = "LN 1, COL 1";
+  
+  // Set up visualization
+  initVisualizer(a.id);
+}
+
+function renderCheatsheet() {
+  tabbar.innerHTML = `<div class="tab"><span class="dotc" style="background:#e5c07b"></span>Exam_Cheatsheet.md</div>`;
+  
+  let html = `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="eyebrow"><span class="num">STUDY</span> Exam_Cheatsheet.md</div>
+        <h1 class="algo-title">LAB Exam Interactive Cheatsheet</h1>
+        <p class="algo-desc">A comprehensive, high-yield study guide for Algorithm Analysis & Data Structures. Expand any algorithm below to reveal time complexities, space bounds, key logic steps, and optimized code snippets.</p>
+      </div>
+      <div class="cs-container">
+  `;
+
+  algorithms.forEach(a => {
+    if (a.welcome || a.isCheatsheet) return;
+
+    const stepsHtml = a.logic.map(s => `<li>${s}</li>`).join("");
+    
+    html += `
+      <div class="cs-card">
+        <div class="cs-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <div class="cs-title">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h13zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-13z"/><path d="M7 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0zM7 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0z"/></svg>
+            ${a.title}
+          </div>
+          <div class="cs-arrow">▼</div>
+        </div>
+        <div class="cs-body">
+          <div class="io-line" style="margin-bottom:12px; font-size:13px;">${a.desc}</div>
+          <div class="cs-grid">
+            <div class="cs-box time">
+              <div class="cs-section-title">⏱ Time Complexity</div>
+              <span class="key-term">${a.time}</span>
+            </div>
+            <div class="cs-box space">
+              <div class="cs-section-title">▢ Space Complexity</div>
+              <span class="key-term">${a.space}</span>
+            </div>
+          </div>
+          
+          <div class="cs-box pitfall">
+            <h4>⚠ Common Pitfall</h4>
+            <div style="font-size:12.5px; line-height:1.5;">${a.pitfalls}</div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="cs-section-title">Key Logic Steps</div>
+            <ol class="steps" style="margin-bottom:0;">${stepsHtml}</ol>
+          </div>
+          
+          <button class="cs-toggle-btn" onclick="this.nextElementSibling.classList.toggle('show'); this.textContent = this.nextElementSibling.classList.contains('show') ? 'Hide C Implementation ▲' : 'View C Implementation ▼'">View C Implementation ▼</button>
+          <div class="cs-code-wrap">
+            <pre class="codebox" style="margin-top:10px; border-radius:6px; border:1px solid var(--border-soft);"><code class="language-c" id="cs-code-${a.id}"></code></pre>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div></div>`;
+  content.innerHTML = html;
+  
+  algorithms.forEach(a => {
+    if (a.welcome || a.isCheatsheet) return;
+    const codeEl = document.getElementById(`cs-code-${a.id}`);
+    if (codeEl) {
+      codeEl.textContent = a.code;
+      hljs.highlightElement(codeEl);
+    }
+  });
+  
+  document.getElementById("stTime").textContent = "⏱ Study Mode";
+  document.getElementById("stSpace").textContent = "▢ Active";
+  document.getElementById("stLineCol").textContent = "";
+}
+
+function selectAlgo(id) {
+  currentAlgoId = id;
+  document.querySelectorAll(".tree-item").forEach(t => t.classList.toggle("active", t.dataset.id === id));
+  
+  const a = algorithms.find(x => x.id === id);
+  if (!a || a.welcome) {
+    renderWelcome();
+  } else if (a.isCheatsheet) {
+    renderCheatsheet();
+  } else {
+    renderAlgo(a);
+  }
+  content.scrollTop = 0;
+  closeSidebarMobile();
+}
+
+// ============================================================
+// WINDOW & EVENTS INITIALIZATION
+// ============================================================
+
+const sidebar = document.getElementById("sidebar");
+const scrim = document.getElementById("scrim");
+
+document.getElementById("hamburgerBtn").addEventListener("click", () => {
+  sidebar.classList.toggle("open");
+  scrim.classList.toggle("show");
+});
+
+scrim.addEventListener("click", closeSidebarMobile);
+
+function closeSidebarMobile() {
+  if (window.innerWidth <= 880) {
+    sidebar.classList.remove("open");
+    scrim.classList.remove("show");
+  }
+}
+
+// Theme Toggle
+const themeToggle = document.getElementById("themeToggle");
+const themeLabel = document.getElementById("themeLabel");
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  const isLight = document.body.classList.contains("light");
+  themeLabel.textContent = isLight ? "Light" : "Darcula";
+  themeToggle.firstChild.textContent = isLight ? "☀ " : "☾ ";
+});
+
+// App Entry
+buildTree();
+renderWelcome();
+
+</script>
+</body>
+</html>
