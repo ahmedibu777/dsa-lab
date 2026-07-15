@@ -383,7 +383,8 @@ h1.algo-title {
 pre.codebox {
   margin: 0;
   padding: 16px 18px;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
   font-family: var(--font-code);
   font-size: 12.5px;
   line-height: 1.65;
@@ -1142,6 +1143,13 @@ void selectionSort(int arr[], int n) {
             arr[minIdx] = temp;
         }
     }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    selectionSort(arr, n);
+    return 0;
 }`
   },
   {
@@ -1184,6 +1192,14 @@ int bruteForceMatch(const char text[], const char pattern[]) {
         if (j == m) return i; /* Match found */
     }
     return -1;
+}
+
+int main() {
+    const char text[] = "ABABDABACDABABCABAB";
+    const char pattern[] = "ABABCABAB";
+    int index = bruteForceMatch(text, pattern);
+    if (index != -1) printf("Pattern found at index: %d\\n", index);
+    return 0;
 }`
   },
   {
@@ -1230,6 +1246,13 @@ void mergeSort(int arr[], int l, int r) {
         mergeSort(arr, m + 1, r);
         merge(arr, l, m, r);
     }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    mergeSort(arr, 0, n - 1);
+    return 0;
 }`
   },
   {
@@ -1279,6 +1302,13 @@ void quickSort(int arr[], int low, int high) {
         quickSort(arr, low, pi - 1);
         quickSort(arr, pi + 1, high);
     }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    quickSort(arr, 0, n - 1);
+    return 0;
 }`
   },
   {
@@ -1322,6 +1352,13 @@ void heapSort(int arr[], int n) {
         int temp = arr[0]; arr[0] = arr[i]; arr[i] = temp;
         heapify(arr, i, 0);
     }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    heapSort(arr, n);
+    return 0;
 }`
   },
   {
@@ -1376,6 +1413,18 @@ void primMST(int graph[V][V]) {
             }
         }
     }
+}
+
+int main() {
+    int graph[V][V] = {
+        {0, 2, 0, 6, 0},
+        {2, 0, 3, 8, 5},
+        {0, 3, 0, 0, 7},
+        {6, 8, 0, 0, 9},
+        {0, 5, 7, 9, 0}
+    };
+    primMST(graph);
+    return 0;
 }`
   },
   {
@@ -1428,6 +1477,12 @@ void kruskalMST(int graph[V][V]) {
             edgesInMST++;
         }
     }
+}
+
+int main() {
+    /* graph and edges initialization here */
+    /* kruskalMST(graph); */
+    return 0;
 }`
   },
   {
@@ -1464,6 +1519,13 @@ void insertionSort(int arr[], int n) {
         }
         arr[j + 1] = key;
     }
+}
+
+int main() {
+    int arr[] = {64, 34, 25, 12, 22, 11, 90};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    insertionSort(arr, n);
+    return 0;
 }`
   },
   {
@@ -1507,6 +1569,12 @@ void topologicalSort(int graph[V][V]) {
     for (int i = 0; i < V; i++) {
         if (!visited[i]) dfs(i, graph, visited, stack, &idx);
     }
+}
+
+int main() {
+    int graph[V][V] = {0}; // Define directed edges
+    topologicalSort(graph);
+    return 0;
 }`
   },
   {
@@ -1553,6 +1621,17 @@ void floydWarshall(int graph[V][V]) {
             }
         }
     }
+}
+
+int main() {
+    int graph[V][V] = {
+        {0, 5, INF, 10},
+        {INF, 0, 3, INF},
+        {INF, INF, 0, 1},
+        {INF, INF, INF, 0}
+    };
+    floydWarshall(graph);
+    return 0;
 }`
   },
   {
@@ -1600,6 +1679,13 @@ void solveQueens(int board[], int row, int *sols) {
             /* Implicit backtrack */
         }
     }
+}
+
+int main() {
+    int board[N] = {0};
+    int sols = 0;
+    solveQueens(board, 0, &sols);
+    return 0;
 }`
   },
   {
@@ -1645,6 +1731,20 @@ void tsp(int dist[V][V], int visited[], int pos, int count, int cost, int *minCo
             visited[next] = 0; /* Backtrack */
         }
     }
+}
+
+int main() {
+    int dist[V][V] = {
+        {0, 10, 15, 20},
+        {10, 0, 35, 25},
+        {15, 35, 0, 30},
+        {20, 25, 30, 0}
+    };
+    int visited[V] = {0};
+    visited[0] = 1;
+    int minCost = INT_MAX;
+    tsp(dist, visited, 0, 1, 0, &minCost);
+    return 0;
 }`
   }
 ];
