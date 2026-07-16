@@ -1040,7 +1040,7 @@ body.light .edge-weight { fill: #5c6068; }
   { id: "welcome", welcome: true },
   {
     id: "cheatsheet",
-    file: "Exam_Cheatsheet.md",
+    file: "quick_reference_card.md",
     folder: "study_materials",
     tag: "STUDY",
     color: "#e5c07b",
@@ -1383,48 +1383,38 @@ int main() {
     ],
     pitfalls: "Forgetting to check '!inMST[v]' during neighbor relaxation, causing the algorithm to alter nodes already finalized.",
     example: { input: "5-node Adjacency Matrix", output: "MST total weight = 16" },
-    code: `/**
- * @file 04a_PrimMST.c
- * @brief Prim's Algorithm
- */
-#include <limits.h>
-#define V 5
+    code: `#include <stdio.h>   // Print output
+#include <limits.h>  // INT_MAX value
+#define V 5          // Total nodes
 
-int minKey(const int key[], const int inMST[]) {
-    int min = INT_MAX, minIndex = -1;
-    for (int v = 0; v < V; v++) {
-        if (!inMST[v] && key[v] < min) { min = key[v]; minIndex = v; }
-    }
-    return minIndex;
+// Input: weighted matrix
+// Output: MST cost = 16
+int minKey(int key[], int used[]) {            // Pick smallest key
+    int m = INT_MAX, idx = -1;                 // Best candidate
+    for (int i = 0; i < V; i++)                // Scan all nodes
+        if (!used[i] && key[i] < m) m = key[i], idx = i; // Update best
+    return idx;                                 // Return vertex index
 }
 
-void primMST(int graph[V][V]) {
-    int parent[V], key[V], inMST[V] = {0};
-    for (int i = 0; i < V; i++) key[i] = INT_MAX;
-    key[0] = 0; parent[0] = -1;
-    
-    for (int count = 0; count < V - 1; count++) {
-        int u = minKey(key, inMST);
-        inMST[u] = 1;
-        for (int v = 0; v < V; v++) {
-            if (graph[u][v] && !inMST[v] && graph[u][v] < key[v]) {
-                parent[v] = u;
-                key[v] = graph[u][v];
-            }
-        }
+void prim(int g[V][V]) {                        // Run Prim MST
+    int parent[V], key[V], used[V] = {0};       // Core arrays
+    for (int i = 0; i < V; i++) key[i] = INT_MAX; // Init keys
+    key[0] = 0; parent[0] = -1;                 // Start node 0
+    for (int c = 0; c < V - 1; c++) {           // Add V-1 edges
+        int u = minKey(key, used);              // Pick next node
+        used[u] = 1;                            // Mark in MST
+        for (int v = 0; v < V; v++)             // Check neighbors
+            if (g[u][v] && !used[v] && g[u][v] < key[v]) // Better edge
+                key[v] = g[u][v], parent[v] = u; // Save parent/key
     }
+    int cost = 0;                               // Total MST cost
+    for (int i = 1; i < V; i++) cost += g[i][parent[i]]; // Sum edges
+    printf("MST cost: %d\\n", cost);            // Print answer
 }
 
-int main() {
-    int graph[V][V] = {
-        {0, 2, 0, 6, 0},
-        {2, 0, 3, 8, 5},
-        {0, 3, 0, 0, 7},
-        {6, 8, 0, 0, 9},
-        {0, 5, 7, 9, 0}
-    };
-    primMST(graph);
-    return 0;
+int main() {                                    // Demo graph
+    int g[V][V] = {{0,2,0,6,0},{2,0,3,8,5},{0,3,0,0,7},{6,8,0,0,9},{0,5,7,9,0}}; // Input
+    prim(g);                                    // Call algorithm
 }`
   },
   {
@@ -1448,41 +1438,38 @@ int main() {
     ],
     pitfalls: "Cycle detection using plain DFS is O(V+E) per edge and too slow. You MUST use Union-Find with path compression.",
     example: { input: "5-node Adjacency Matrix", output: "MST total weight = 16" },
-    code: `/**
- * @file 04b_KruskalMST.c
- * @brief Kruskal's MST Algorithm
- */
-typedef struct { int u, v, w; } Edge;
+    code: `#include <stdio.h>   // Print output
+#define V 5          // Total nodes
+#define E 7          // Total edges
+typedef struct { int u, v, w; } Edge; // Edge data
 
-int findParent(int parent[], int i) {
-    if (parent[i] == i) return i;
-    return parent[i] = findParent(parent, parent[i]); /* Path compression */
+// Input: edge list
+// Output: MST cost = 16
+int find(int p[], int x) {                       // Find root node
+    if (p[x] == x) return x;                     // Root found
+    return p[x] = find(p, p[x]);                 // Path compress
 }
 
-void unionSets(int parent[], int rank[], int x, int y) {
-    int rX = findParent(parent, x), rY = findParent(parent, y);
-    if (rank[rX] < rank[rY]) parent[rX] = rY;
-    else if (rank[rX] > rank[rY]) parent[rY] = rX;
-    else { parent[rY] = rX; rank[rX]++; }
-}
-
-void kruskalMST(int graph[V][V]) {
-    /* ... extract and sort edges ... */
-    int edgesInMST = 0;
-    for (int i = 0; i < edgeCount && edgesInMST < V - 1; i++) {
-        int rootU = findParent(parent, edges[i].u);
-        int rootV = findParent(parent, edges[i].v);
-        if (rootU != rootV) {
-            unionSets(parent, rank, rootU, rootV);
-            edgesInMST++;
+void kruskal(Edge e[]) {                         // Run Kruskal MST
+    for (int i = 0; i < E; i++)                  // Sort by weight
+        for (int j = i + 1; j < E; j++)          // Compare pairs
+            if (e[j].w < e[i].w) { Edge t = e[i]; e[i] = e[j]; e[j] = t; } // Swap edges
+    int p[V], cost = 0, used = 0;                // DSU + answers
+    for (int i = 0; i < V; i++) p[i] = i;        // Parent is self
+    for (int i = 0; i < E && used < V - 1; i++) { // Pick edges
+        int ru = find(p, e[i].u), rv = find(p, e[i].v); // Find roots
+        if (ru != rv) {                           // No cycle edge
+            p[rv] = ru;                           // Union sets
+            cost += e[i].w;                       // Add edge cost
+            used++;                               // Count edge
         }
     }
+    printf("MST cost: %d\\n", cost);              // Print answer
 }
 
-int main() {
-    /* graph and edges initialization here */
-    /* kruskalMST(graph); */
-    return 0;
+int main() {                                      // Demo edges
+    Edge e[E] = {{0,1,2},{1,2,3},{0,3,6},{1,4,5},{2,4,7},{1,3,8},{3,4,9}}; // Input
+    kruskal(e);                                   // Call algorithm
 }`
   },
   {
@@ -1548,33 +1535,30 @@ int main() {
     ],
     pitfalls: "Pre-order tracking instead of post-order. A vertex MUST be placed in the stack only after all its descendants have been fully explored.",
     example: { input: "6-node DAG Adjacency Matrix", output: "Topological Order: 4 5 0 2 3 1" },
-    code: `/**
- * @file 06_TopologicalSort.c
- * @brief Topological Sort using DFS
- */
-#define V 6
+    code: `#include <stdio.h>   // Print order
+#define V 6          // Total nodes
 
-void dfs(int u, int graph[V][V], int visited[], int stack[], int *idx) {
-    visited[u] = 1;
-    for (int v = 0; v < V; v++) {
-        if (graph[u][v] && !visited[v]) {
-            dfs(v, graph, visited, stack, idx);
-        }
-    }
-    stack[--(*idx)] = u; /* Record in post-order */
+// Input: DAG matrix
+// Output: 4 5 0 2 3 1
+void dfs(int u, int g[V][V], int vis[], int st[], int *top) { // DFS helper
+    vis[u] = 1;                                  // Mark visited
+    for (int v = 0; v < V; v++)                  // Check neighbors
+        if (g[u][v] && !vis[v]) dfs(v, g, vis, st, top); // Go deeper
+    st[(*top)--] = u;                            // Push postorder
 }
 
-void topologicalSort(int graph[V][V]) {
-    int visited[V] = {0}, stack[V], idx = V;
-    for (int i = 0; i < V; i++) {
-        if (!visited[i]) dfs(i, graph, visited, stack, &idx);
-    }
+void topo(int g[V][V]) {                         // Run topo sort
+    int vis[V] = {0}, st[V], top = V - 1;        // Track stack
+    for (int i = 0; i < V; i++)                  // Start each node
+        if (!vis[i]) dfs(i, g, vis, st, &top);   // DFS call
+    for (int i = top + 1; i < V; i++)            // Print result
+        printf("%d ", st[i]);                    // One node
+    printf("\\n");                                // New line
 }
 
-int main() {
-    int graph[V][V] = {0}; // Define directed edges
-    topologicalSort(graph);
-    return 0;
+int main() {                                     // Demo DAG
+    int g[V][V] = {{0,0,1,0,0,0},{0,0,0,1,0,0},{0,0,0,1,0,0},{0,0,0,0,0,0},{1,0,0,0,0,0},{1,1,0,0,0,0}}; // Input
+    topo(g);                                     // Call algorithm
 }`
   },
   {
@@ -1598,46 +1582,37 @@ int main() {
     ],
     pitfalls: "Loop order is critical: the intermediate node 'k' MUST be the outermost loop. Beware of integer overflow when adding INF + INF.",
     example: { input: "4-node Directed Matrix", output: "All-pairs Shortest Path Matrix" },
-    code: `/**
- * @file 08_FloydWarshall.c
- * @brief Floyd-Warshall DP Algorithm
- */
-#define V 4
-#define INF 99999
+    code: `#include <stdio.h>   // Print matrix
+#define V 4          // Total nodes
+#define INF 99999    // No direct edge
 
-void floydWarshall(int graph[V][V]) {
-    int dist[V][V];
-    for (int i = 0; i < V; i++) 
-        for (int j = 0; j < V; j++) 
-            dist[i][j] = graph[i][j];
-            
-    for (int k = 0; k < V; k++) {
-        for (int i = 0; i < V; i++) {
-            for (int j = 0; j < V; j++) {
-                if (dist[i][k] != INF && dist[k][j] != INF &&
-                    dist[i][k] + dist[k][j] < dist[i][j]) {
-                    dist[i][j] = dist[i][k] + dist[k][j];
-                }
-            }
-        }
+// Input: weighted matrix
+// Output: all-pairs shortest paths
+void floyd(int g[V][V]) {                        // Run Floyd
+    int d[V][V];                                 // Distance table
+    for (int i = 0; i < V; i++)                  // Copy rows
+        for (int j = 0; j < V; j++) d[i][j] = g[i][j]; // Copy value
+    for (int k = 0; k < V; k++)                  // Try via k
+        for (int i = 0; i < V; i++)              // Source node
+            for (int j = 0; j < V; j++)          // Destination node
+                if (d[i][k] + d[k][j] < d[i][j]) // Better path
+                    d[i][j] = d[i][k] + d[k][j]; // Update distance
+    for (int i = 0; i < V; i++) {                // Print matrix
+        for (int j = 0; j < V; j++)              // Print one row
+            printf("%d ", d[i][j]);              // Cell value
+        printf("\\n");                            // Next row
     }
 }
 
-int main() {
-    int graph[V][V] = {
-        {0, 5, INF, 10},
-        {INF, 0, 3, INF},
-        {INF, INF, 0, 1},
-        {INF, INF, INF, 0}
-    };
-    floydWarshall(graph);
-    return 0;
+int main() {                                     // Demo graph
+    int g[V][V] = {{0,5,INF,10},{INF,0,3,INF},{INF,INF,0,1},{INF,INF,INF,0}}; // Input
+    floyd(g);                                    // Call algorithm
 }`
   },
   {
     id: "nqueens",
     file: "09_NQueens.c",
-    folder: "graph",
+    folder: "backtracking",
     tag: "BACKTRACK",
     color: "#e06c75",
     title: "9 · N-Queens Problem",
@@ -1655,43 +1630,39 @@ int main() {
     ],
     pitfalls: "Using a 2D NxN matrix instead of a 1D array. A 1D array makes it extremely fast and simple to check diagonals via 'abs(c - col) == row - r'.",
     example: { input: "Board Size: N = 4", output: "Solutions matching Queen positions" },
-    code: `/**
- * @file 09_NQueens.c
- * @brief N-Queens Backtracking Solver
- */
-#include <stdlib.h>
-#define N 4
+    code: `#include <stdio.h>   // Print output
+#include <stdlib.h>  // abs function
+#define N 4          // Board size
 
-int isSafe(const int board[], int row, int col) {
-    for (int r = 0; r < row; r++) {
-        int c = board[r];
-        if (c == col || abs(c - col) == row - r) return 0;
-    }
-    return 1;
+// Input: N = 4
+// Output: Total solutions = 2
+int safe(int b[], int r, int c) {                // Check safe spot
+    for (int i = 0; i < r; i++)                  // Check old rows
+        if (b[i] == c || abs(b[i] - c) == r - i) // Col or diagonal
+            return 0;                             // Not safe
+    return 1;                                     // Safe position
 }
 
-void solveQueens(int board[], int row, int *sols) {
-    if (row == N) { (*sols)++; return; }
-    for (int col = 0; col < N; col++) {
-        if (isSafe(board, row, col)) {
-            board[row] = col;
-            solveQueens(board, row + 1, sols);
-            /* Implicit backtrack */
+void solve(int b[], int r, int *cnt) {           // Backtracking step
+    if (r == N) { (*cnt)++; return; }            // Found solution
+    for (int c = 0; c < N; c++) {                // Try each column
+        if (safe(b, r, c)) {                     // Valid place
+            b[r] = c;                            // Place queen
+            solve(b, r + 1, cnt);                // Next row
         }
     }
 }
 
-int main() {
-    int board[N] = {0};
-    int sols = 0;
-    solveQueens(board, 0, &sols);
-    return 0;
+int main() {                                     // Demo run
+    int b[N], cnt = 0;                           // Board + count
+    solve(b, 0, &cnt);                           // Start row 0
+    printf("Total solutions: %d\\n", cnt);       // Print answer
 }`
   },
   {
     id: "tsp",
     file: "10_TSP.c",
-    folder: "graph",
+    folder: "backtracking",
     tag: "BACKTRACK",
     color: "#e06c75",
     title: "10 · Travelling Salesperson (TSP)",
@@ -1709,42 +1680,32 @@ int main() {
     ],
     pitfalls: "Forgetting to verify the final return edge ('dist[pos][0] > 0') before declaring a cycle. Always remember the explicit 'visited[next] = 0' backtrack step.",
     example: { input: "4-city Adjacency Matrix", output: "Minimum Tour Cost: 80" },
-    code: `/**
- * @file 10_TSP.c
- * @brief TSP Backtracking
- */
-#define V 4
+    code: `#include <stdio.h>   // Print output
+#include <limits.h>  // INT_MAX value
+#define V 4          // Total cities
 
-void tsp(int dist[V][V], int visited[], int pos, int count, int cost, int *minCost) {
-    if (count == V) {
-        if (dist[pos][0] > 0) {
-            int totalCost = cost + dist[pos][0];
-            if (totalCost < *minCost) *minCost = totalCost;
-        }
-        return;
+// Input: 4-city matrix
+// Output: Min tour cost = 80
+void tsp(int d[V][V], int vis[], int u, int cnt, int cost, int *best) { // DFS tours
+    if (cnt == V) {                               // All cities done
+        if (d[u][0] > 0 && cost + d[u][0] < *best) // Return to start
+            *best = cost + d[u][0];               // Save best cost
+        return;                                   // Backtrack now
     }
-    
-    for (int next = 0; next < V; next++) {
-        if (!visited[next] && dist[pos][next] > 0) {
-            visited[next] = 1;
-            tsp(dist, visited, next, count + 1, cost + dist[pos][next], minCost);
-            visited[next] = 0; /* Backtrack */
+    for (int v = 0; v < V; v++) {                // Try next city
+        if (!vis[v] && d[u][v] > 0) {            // Valid move
+            vis[v] = 1;                          // Mark visited
+            tsp(d, vis, v, cnt + 1, cost + d[u][v], best); // Recurse
+            vis[v] = 0;                          // Undo choice
         }
     }
 }
 
-int main() {
-    int dist[V][V] = {
-        {0, 10, 15, 20},
-        {10, 0, 35, 25},
-        {15, 35, 0, 30},
-        {20, 25, 30, 0}
-    };
-    int visited[V] = {0};
-    visited[0] = 1;
-    int minCost = INT_MAX;
-    tsp(dist, visited, 0, 1, 0, &minCost);
-    return 0;
+int main() {                                     // Demo graph
+    int d[V][V] = {{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}}; // Input
+    int vis[V] = {1,0,0,0}, best = INT_MAX;     // Start at city 0
+    tsp(d, vis, 0, 1, 0, &best);                 // Run TSP
+    printf("Min tour cost: %d\\n", best);        // Print answer
 }`
   }
 ];
@@ -3035,20 +2996,27 @@ function renderAlgo(a) {
 }
 
 function renderCheatsheet() {
-  tabbar.innerHTML = `<div class="tab"><span class="dotc" style="background:#e5c07b"></span>Exam_Cheatsheet.md</div>`;
+  tabbar.innerHTML = `<div class="tab"><span class="dotc" style="background:#e5c07b"></span>quick_reference_card.md</div>`;
   
   let html = `
     <div class="panel">
       <div class="panel-header">
-        <div class="eyebrow"><span class="num">STUDY</span> Exam_Cheatsheet.md</div>
+        <div class="eyebrow"><span class="num">STUDY</span> quick_reference_card.md</div>
         <h1 class="algo-title">LAB Exam Interactive Cheatsheet</h1>
-        <p class="algo-desc">A comprehensive, high-yield study guide for Algorithm Analysis & Data Structures. Expand any algorithm below to reveal time complexities, space bounds, key logic steps, and optimized code snippets.</p>
+        <p class="algo-desc">A comprehensive, high-yield study guide for Algorithm Analysis & Data Structures. Expand any algorithm below to reveal time complexities, space bounds, key logic steps, and optimized code snippets. Markdown version: <a href="./quick_reference_card.md" target="_blank" rel="noopener">quick_reference_card.md</a>.</p>
       </div>
       <div class="cs-container">
   `;
 
+  let lastFolder = "";
+  const folderLabel = { sorting: "Sorting", string: "String Matching", graph: "Graph Algorithms", backtracking: "Backtracking" };
+
   algorithms.forEach(a => {
     if (a.welcome || a.isCheatsheet) return;
+    if (a.folder !== lastFolder) {
+      lastFolder = a.folder;
+      html += `<div class="section-label" style="margin-top:12px;">${folderLabel[a.folder] || a.folder}</div>`;
+    }
 
     const stepsHtml = a.logic.map(s => `<li>${s}</li>`).join("");
     
